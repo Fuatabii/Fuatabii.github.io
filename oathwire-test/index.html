@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>OATHWIRE v2.1 · Savaş Yemini</title>
+<title>OATHWIRE v2.2 · İzle ve Düzelt</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b131b'/%3E%3Cpath d='M36 8L14 36h16l-2 20 22-28H34l2-20z' fill='%23fde047'/%3E%3C/svg%3E" />
 <style>
   :root {
@@ -338,7 +338,7 @@
         <span class="turn-step" data-phase="H">③🪝</span><span class="turn-arr">›</span>
         <span class="turn-step" data-phase="B">④🐏</span><span class="turn-arr">›</span>
         <span class="turn-step" data-phase="P">⑤💣</span><span class="turn-arr">|</span>
-        <span class="turn-step oath-step" data-phase="OATH">⚡YEMİN</span>
+        <span class="turn-step oath-step" data-phase="OATH">⚡BAĞ</span>
       </div>
     </div>
   </header>
@@ -371,7 +371,7 @@
 
     <div class="oath-row">
       <div id="oathSlots" class="oath-slots"></div>
-      <button id="btnWire" class="btn-wire" title="Kahramanlar arasına Yemin bağla">🔗 YEMİN</button>
+      <button id="btnWire" class="btn-wire" title="İki kahraman arasına bağ kur">🔗 BAĞ</button>
       <button id="btnFight" class="btn-fight">⚔ ÇARPIŞTIR</button>
     </div>
   </footer>
@@ -384,8 +384,8 @@
         <button id="closeRules" class="icon-btn">✕</button>
       </div>
       <div class="rules-list">
-        <div><b>1. 4 Kahraman + 2 Savaş Yemini:</b> 5 kahramandan 4'ünü 3 koridora (Ön/Arka) diz. <b>🔗 YEMİN</b> ile en fazla <b>2 bağ</b> kur: <b>✓ Başarı</b> (düz altın) veya <b>× Başarısızlık / B-Planı</b> (kesikli camgöbeği).</div>
-        <div><b>2. ⚡ YEMİN GÜCÜ (+1):</b> Yeminle tetiklenen kahraman güçlenerek ateşlenir! (Tüm kahramanlar 2 Can; tek hamlede öldürmek için Yemin veya domino kombosu kur!)</div>
+        <div><b>1. 4 Kahraman + 2 Bağ:</b> 5 kahramandan 4'ünü 3 koridora (Ön/Arka) diz. Turlar arasında gördüğüne göre en fazla <b>2 bağ</b> kur: biri <b>takılırsa / boşa giderse</b> ya da <b>vurursa</b> hangi arkadaşın devreye girsin!</div>
+        <div><b>2. Önce İzle, Sonra Düzelt:</b> Her maç aynı rakibe karşı 3 tur (2 turu alan kazanır). 1. turda hiç bağ yok — sadece izlersin. Turlar arasında oyun neyin takıldığını gösterir, sen <b>kim devreye girsin</b> diye bir kahraman seçersin. Devreye giren kahraman <b>+1 güçle</b> saldırır.</div>
         <div><b>3. 5 Kahraman:</b>
           <br>• <b>🛡 Muhafız:</b> Koridorunu ilk Ok/Bombadan korur (<b>✓</b> blok · <b>×</b> kırılırsa/boş kalırsa · <i>Yeminli: 1 yansıtır</i>).
           <br>• <b>➹ Okçu:</b> Koridorundaki ilk düşmana 1 ok atar (<b>×</b> kalkandan sekerse/boşsa · <i>Yeminli: 2 hasar!</i>).
@@ -421,7 +421,7 @@
       <div id="resShareBox" class="share-box"></div>
       <div style="display:flex;gap:6px;">
         <button id="btnReplay" class="btn-sec">↺ İZLE</button>
-        <button id="btnRematch" class="btn-sec" style="flex:1;">🔧 KARŞI KUR</button>
+        <button id="btnRematch" class="btn-sec" style="flex:1;">🔧 TEKRAR</button>
         <button id="btnNextOpp" class="btn-fight" style="flex:1;">SIRADAKİ →</button>
       </div>
       <button id="btnShareLink" class="btn-wire" style="width:100%;">🔗 "ORDUMU YEN" MEYDAN OKUMA LİNKİNİ KOPYALA</button>
@@ -456,11 +456,11 @@
   // --- 5 HEROES (2 HP EACH, YEMİN GÜCÜ +1 WHEN OATH-TRIGGERED!) ---
   const HERO_IDS = ["W", "R", "H", "B", "P"];
   const HEROES = {
-    W: { id: "W", ord: "①", name: "Muhafız", short: "MUH", ico: "🛡", hp: 2, speed: 0, desc: "① İlk ateşlenir: koridoruna kalkan açar (✓ bloklar · × kırılır/boş) · Yeminli: +1 yansıtır" },
-    R: { id: "R", ord: "②", name: "Okçu",    short: "OKÇ", ico: "➹", hp: 2, speed: 1, desc: "② Koridorunda 1 ok (× kalkandan seker/boş!) · Yeminli: 2 HASAR!" },
-    H: { id: "H", ord: "③", name: "Kancacı", short: "KAN", ico: "🪝", hp: 2, speed: 2, desc: "③ Komşu koridordan düşmanı kendi koridoruna çeker · Yeminli: +1 hasar!" },
-    B: { id: "B", ord: "④", name: "Koçbaşı", short: "KOÇ", ico: "🐏", hp: 2, speed: 3, desc: "④ Kalkan kırar + 1 hasar + geriye iter (arkada dost varsa +1 DOMİNO!) · Yeminli: 2 hasar" },
-    P: { id: "P", ord: "⑤", name: "Bombacı", short: "BOM", ico: "💣", hp: 2, speed: 4, desc: "⑤ Rakip Ön Sıraya 3 koridor patlama (1 hasar) · Yeminli: merkez 2 HASAR!" },
+    W: { id: "W", ord: "①", name: "Muhafız", short: "MUH", ico: "🛡", hp: 2, speed: 0, desc: "① Koridoruna kalkan açar (ok ve bombayı durdurur, koçbaşı kırar) · Devreye girerse: +1 yansıtır" },
+    R: { id: "R", ord: "②", name: "Okçu",    short: "OKÇ", ico: "➹", hp: 2, speed: 1, desc: "② Koridorundaki ilk düşmana 1 ok atar (kalkana takılabilir) · Devreye girerse: 2 HASAR!" },
+    H: { id: "H", ord: "③", name: "Kancacı", short: "KAN", ico: "🪝", hp: 2, speed: 2, desc: "③ Komşu koridordan düşmanı kendi koridoruna çeker · Devreye girerse: +1 hasar!" },
+    B: { id: "B", ord: "④", name: "Koçbaşı", short: "KOÇ", ico: "🐏", hp: 2, speed: 3, desc: "④ Kalkan kırar + 1 hasar + geriye iter (arkada dost varsa +1 DOMİNO!) · Devreye girerse: 2 hasar" },
+    P: { id: "P", ord: "⑤", name: "Bombacı", short: "BOM", ico: "💣", hp: 2, speed: 4, desc: "⑤ Rakip Ön Sıraya 3 koridor patlama (1 hasar) · Devreye girerse: merkez 2 HASAR!" },
   };
   const LANE_NAMES = ["SOL", "ORTA", "SAĞ"];
   const LANE_SHORT = ["SL", "OR", "SĞ"];
@@ -652,7 +652,7 @@
             triggeredOaths++;
             waveEvents.push({
               kind: "oath", side: u.side, from: u.id, to: o.to, on: outcome,
-              text: `${u.side === "south" ? "◆" : "▬"} ${HEROES[u.role].name} (${outcome === "success" ? "✓" : "×"}) → ${HEROES[tu.role].name} ⚡ YEMİN!`,
+              text: `${u.side === "south" ? "◆" : "▬"} ${HEROES[u.role].name} ${linkWord(u.role, outcome)} → ${HEROES[tu.role].name} devreye girdi (+1)`,
             });
           }
         }
@@ -708,17 +708,17 @@
             const targets = aliveInLane(eside, ulane);
             if (targets.length === 0) {
               outcomes.set(u.id, "fail");
-              phaseEvents.push({ kind: "miss", actorRole: "R", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Okçu ${LANE_NAMES[ulane]} boş koridora ıskaladı (×)` });
+              phaseEvents.push({ kind: "miss", actorRole: "R", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Okçu ${LANE_NAMES[ulane]} koridorunda boşa attı` });
             } else if (sh) {
               outcomes.set(u.id, "fail");
               shieldHits.set(sh.id, { how: "block", attackerId: u.id });
-              phaseEvents.push({ kind: "blocked", actorRole: "R", actor: u.id, target: sh.id, side: u.side, lane: ulane, text: `${sTag} Okçu'nun oku Muhafız kalkanından sekti! (×)` });
+              phaseEvents.push({ kind: "blocked", actorRole: "R", actor: u.id, target: sh.id, side: u.side, lane: ulane, text: `${sTag} Okçu'nun oku kalkanına takıldı!` });
             } else {
               const t = targets[0];
               const dmg = emp ? 2 : 1;
               addDmg(t.id, dmg);
               outcomes.set(u.id, "success");
-              phaseEvents.push({ kind: "hit", actorRole: "R", actor: u.id, target: t.id, side: u.side, dmg, emp, text: `${sTag} Okçu → ${HEROES[t.role].name}'e -${dmg} ok${emp ? " ⚡" : ""} (✓)` });
+              phaseEvents.push({ kind: "hit", actorRole: "R", actor: u.id, target: t.id, side: u.side, dmg, emp, text: `${sTag} Okçu → ${HEROES[t.role].name} -${dmg}${emp ? " ⚡" : ""}` });
             }
           } else if (phaseRole === "H") {
             const adj = [ulane - 1, ulane + 1].filter((l) => l >= 0 && l <= 2);
@@ -730,17 +730,17 @@
               pulls.push({ actor: u, target: t, dest });
               if (emp) addDmg(t.id, 1);
               outcomes.set(u.id, "success");
-              phaseEvents.push({ kind: "pull", actorRole: "H", actor: u.id, target: t.id, side: u.side, fromSlot: t.slot, dest, emp, text: `${sTag} Kancacı → ${HEROES[t.role].name}'i ${LANE_NAMES[ulane]} koridoruna çekti${emp ? " (-1 ⚡)" : ""}! (✓)` });
+              phaseEvents.push({ kind: "pull", actorRole: "H", actor: u.id, target: t.id, side: u.side, fromSlot: t.slot, dest, emp, text: `${sTag} Kancacı → ${HEROES[t.role].name}'i çekti${emp ? " (-1 ⚡)" : ""}!` });
             } else {
               outcomes.set(u.id, "fail");
-              phaseEvents.push({ kind: "miss", actorRole: "H", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Kancacı boşa çıktı (×)` });
+              phaseEvents.push({ kind: "miss", actorRole: "H", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Kancacı boşa gitti` });
             }
           } else if (phaseRole === "B") {
             const sh = shieldHolder(eside, ulane);
             const targets = aliveInLane(eside, ulane);
             if (targets.length === 0) {
               outcomes.set(u.id, "fail");
-              phaseEvents.push({ kind: "miss", actorRole: "B", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Koçbaşı boş koridordan boşa hücum etti (×)` });
+              phaseEvents.push({ kind: "miss", actorRole: "B", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Koçbaşı boşa vurdu` });
             } else {
               if (sh) shieldHits.set(sh.id, { how: "break", attackerId: u.id });
               const ft = targets[0];
@@ -751,14 +751,14 @@
                 if (bt) {
                   addDmg(ft.id, 1); addDmg(bt.id, 1);
                   pushes.push({ actor: u, target: ft, newSlot: ft.slot, domino: bt });
-                  phaseEvents.push({ kind: "domino", actorRole: "B", actor: u.id, target: ft.id, back: bt.id, side: u.side, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı DOMİNO! ${HEROES[ft.role].name} + ${HEROES[bt.role].name} ezildi! (✓)` });
+                  phaseEvents.push({ kind: "domino", actorRole: "B", actor: u.id, target: ft.id, back: bt.id, side: u.side, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı DOMİNO! ${HEROES[ft.role].name} + ${HEROES[bt.role].name}!` });
                 } else {
                   const ns = slotOf(ulane, 1);
                   pushes.push({ actor: u, target: ft, newSlot: ns, domino: null });
-                  phaseEvents.push({ kind: "push", actorRole: "B", actor: u.id, target: ft.id, side: u.side, newSlot: ns, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı → ${HEROES[ft.role].name}'i arkaya itti (-${baseDmg}${emp ? " ⚡" : ""})${sh ? " + Kalkan Kırdı!" : ""} (✓)` });
+                  phaseEvents.push({ kind: "push", actorRole: "B", actor: u.id, target: ft.id, side: u.side, newSlot: ns, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı → ${HEROES[ft.role].name}'i itti (-${baseDmg}${emp ? " ⚡" : ""})` });
                 }
               } else {
-                phaseEvents.push({ kind: "hit", actorRole: "B", actor: u.id, target: ft.id, side: u.side, dmg: baseDmg, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı → ${HEROES[ft.role].name}'e -${baseDmg}${emp ? " ⚡" : ""} (✓)` });
+                phaseEvents.push({ kind: "hit", actorRole: "B", actor: u.id, target: ft.id, side: u.side, dmg: baseDmg, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı → ${HEROES[ft.role].name} -${baseDmg}${emp ? " ⚡" : ""}` });
               }
               outcomes.set(u.id, "success");
             }
@@ -771,7 +771,7 @@
               const sh = shieldHolder(eside, bl);
               if (sh) {
                 shieldHits.set(sh.id, { how: "block", attackerId: u.id });
-                phaseEvents.push({ kind: "blocked", actorRole: "P", actor: u.id, target: sh.id, side: u.side, lane: bl, text: `${sTag} Bombacı'nın ${LANE_NAMES[bl]} patlamasını Muhafız blokladı!` });
+                phaseEvents.push({ kind: "blocked", actorRole: "P", actor: u.id, target: sh.id, side: u.side, lane: bl, text: `${sTag} Bombacı'nın bombası kalkana takıldı!` });
               } else if (ft) {
                 const dmg = (emp && bl === ulane) ? 2 : 1;
                 addDmg(ft.id, dmg);
@@ -781,9 +781,9 @@
             }
             outcomes.set(u.id, hitAny ? "success" : "fail");
             if (hitAny) {
-              phaseEvents.push({ kind: "boom", actorRole: "P", actor: u.id, targets: hitTargets, side: u.side, lane: ulane, blanes, emp, text: `${sTag} Bombacı ${hitTargets.length} ön sıra hedefini patlattı${emp ? " (⚡ Merkez -2!)" : ""}! (✓)` });
+              phaseEvents.push({ kind: "boom", actorRole: "P", actor: u.id, targets: hitTargets, side: u.side, lane: ulane, blanes, emp, text: `${sTag} Bombacı ${hitTargets.length} hedefi patlattı${emp ? " (⚡ -2)" : ""}!` });
             } else {
-              phaseEvents.push({ kind: "miss", actorRole: "P", actor: u.id, side: u.side, lane: ulane, blanes, text: `${sTag} Bombacı ön sırada hedef bulamadı (×)` });
+              phaseEvents.push({ kind: "miss", actorRole: "P", actor: u.id, side: u.side, lane: ulane, blanes, text: `${sTag} Bombacı ön sırada hedef bulamadı` });
             }
           }
         }
@@ -837,7 +837,7 @@
         for (const u of units) {
           if (u.alive && u.shieldOpen && !u.shieldResolved) {
             u.shieldOpen = false; u.shieldResolved = true;
-            unhitEvents.push({ kind: "shield_unhit", actor: u.id, side: u.side, text: `${u.side === "south" ? "◆" : "▬"} Muhafız koridoruna kimse vurmadı → × B-Planı!` });
+            unhitEvents.push({ kind: "shield_unhit", actor: u.id, side: u.side, text: `${u.side === "south" ? "◆" : "▬"} Muhafız'ın kalkanına kimse vurmadı` });
             queueOaths(u, "fail", nextWave, unhitEvents);
           }
         }
@@ -944,10 +944,10 @@
       { unit: "P", slot: 4 },
       { unit: "W", slot: 2 },
     ],
-    playerOaths: [
-      { from: 0, to: 1, on: "fail" },
-      { from: 1, to: 2, on: "success" },
-    ],
+    playerOaths: [],
+    round: 1,
+    roundWins: { s: 0, n: 0 },
+    fix: null, // { from, on, line, question, stage: "pick"|"ready", linked }
     // Battle playback state
     battleResult: null,
     battleStepIdx: -1,
@@ -1036,24 +1036,120 @@
     return false;
   }
 
+  // --- PLAIN-TURKISH LINK WORDS (no jargon: no Yemin / B-Planı / ✓ / ×) ---
+  const LINK_WORD = {
+    fail:    { W: "kırılırsa", R: "takılırsa", H: "boşa giderse", B: "boşa giderse", P: "boşa giderse" },
+    success: { W: "tutarsa",   R: "vurursa",   H: "çekerse",      B: "vurursa",      P: "patlatırsa" },
+  };
+  const LINK_SHORT = {
+    fail:    { W: "kırılırsa", R: "takılırsa", H: "boşsa", B: "boşsa", P: "boşsa" },
+    success: { W: "tutarsa",   R: "vurursa",   H: "çekerse", B: "vurursa", P: "patlarsa" },
+  };
+  const MISS_LINE = {
+    W: "Muhafız'ın kalkanı boşa açıldı.",
+    R: "Okçu'nun oku boşa gitti.",
+    H: "Kancacı'nın kancası boşa gitti.",
+    B: "Koçbaşı boşa vurdu.",
+    P: "Bombacı'nın bombası boşa gitti.",
+  };
+  function linkWord(role, on) { return LINK_WORD[on][role]; }
+  function linkShort(role, on) { return LINK_SHORT[on][role]; }
+
+  // Allies that can be linked from fromIdx (prefer heroes that act AFTER the trigger hero)
+  function eligibleTargets(fromIdx) {
+    const fromRole = state.playerArmy[fromIdx]?.unit;
+    if (!fromRole) return [];
+    const base = state.playerArmy.map((_, i) => i).filter((i) =>
+      i !== fromIdx &&
+      !state.playerOaths.some((o) => o.to === i) &&
+      !wouldCreateCycle(state.playerOaths, fromIdx, i));
+    const later = base.filter((i) => HEROES[state.playerArmy[i].unit].speed > HEROES[fromRole].speed);
+    return later.length > 0 ? later : base;
+  }
+
   function tryAddOath(fromIdx, toIdx) {
-    if (fromIdx === toIdx) { showToast("Bir kahraman kendine yemin edemez"); return; }
-    if (state.playerOaths.length >= 2) { showToast("En fazla 2 Yemin! Değiştirmek için alttaki yemine dokun"); return; }
-    if (state.playerOaths.some((o) => o.to === toIdx)) { showToast("Bir kahramana en fazla 1 yemin bağlanır"); return; }
-    if (wouldCreateCycle(state.playerOaths, fromIdx, toIdx)) { showToast("Sonsuz döngü kurulamaz"); return; }
-    // Smart default condition: Ranger/Warden default to 'fail' if player already has a success oath or Ranger facing Warden!
+    if (fromIdx === toIdx) { showToast("Bir kahraman kendine bağlanamaz"); return; }
+    if (state.playerOaths.length >= 2) { showToast("En fazla 2 bağ! Değiştirmek için alttaki bağa dokun"); return; }
+    if (state.playerOaths.some((o) => o.to === toIdx)) { showToast("Bu kahraman zaten başka birine bağlı"); return; }
+    if (wouldCreateCycle(state.playerOaths, fromIdx, toIdx)) { showToast("Bu bağ kendi kendine döner, kurulamaz"); return; }
     const fromRole = state.playerArmy[fromIdx].unit;
-    const defaultOn = (fromRole === "R" && state.currentOpp?.army.some((x) => x.unit === "W" && laneOf(x.slot) === laneOf(state.playerArmy[fromIdx].slot))) ? "fail" : "success";
-    state.playerOaths.push({ from: fromIdx, to: toIdx, on: defaultOn });
-    SFX.oathFire(defaultOn === "success");
-    const fn = HEROES[fromRole].name, tn = HEROES[state.playerArmy[toIdx].unit].name;
-    showToast(`Yemin kuruldu: ${fn} (${defaultOn === "success" ? "✓" : "×"}) → ${tn}`);
+    const fixing = state.fix && state.fix.stage === "pick" && state.fix.from === fromIdx;
+    if (fixing && !eligibleTargets(fromIdx).includes(toIdx)) {
+      showToast("Bu kahraman daha önce hamle yapıyor — parlayanlardan birini seç");
+      return;
+    }
+    const on = fixing ? state.fix.on
+      : ((fromRole === "R" && state.currentOpp?.army.some((x) => x.unit === "W" && laneOf(x.slot) === laneOf(state.playerArmy[fromIdx].slot))) ? "fail" : "success");
+    state.playerOaths.push({ from: fromIdx, to: toIdx, on });
+    SFX.oathFire(on === "success");
+    const tn = HEROES[state.playerArmy[toIdx].unit].name;
+    showToast(`Bağlandı: ${HEROES[fromRole].name} ${linkWord(fromRole, on)} → ${tn} +1 güçle devreye girer`);
     state.wireFromIdx = null;
-    if (state.playerOaths.length >= 2) state.wireMode = false;
+    state.wireMode = false;
+    if (state.fix) { state.fix.stage = "ready"; state.fix.linked = true; }
     updateUI();
   }
 
-  // --- DEFAULT 4v4 STARTER SQUAD ---
+  // --- WATCH FIRST, FIX AFTER: find the clearest moment from the last round ---
+  function findFixSuggestion(res) {
+    if (state.playerOaths.length >= 2) return null;
+    const cands = [];
+    for (const st of res.steps) {
+      for (const ev of st.events) {
+        if (!ev.actor || ev.side !== "south" || ev.actor[0] !== "s") continue;
+        const idx = Number(ev.actor.slice(1));
+        const role = state.playerArmy[idx]?.unit;
+        if (!role) continue;
+        let on = null, line = "";
+        if (ev.kind === "blocked" && ev.actorRole === "R") { on = "fail"; line = "Okçu'nun oku kalkana takıldı."; }
+        else if (ev.kind === "miss") { on = "fail"; line = MISS_LINE[role]; }
+        else if (ev.kind === "shield_unhit") { on = "fail"; line = MISS_LINE.W; }
+        else if (["hit", "pull", "push", "domino", "boom"].includes(ev.kind)) { on = "success"; line = `${HEROES[role].name} vurdu!`; }
+        if (!on) continue;
+        if (state.playerOaths.some((o) => o.from === idx && o.on === on)) continue;
+        if (eligibleTargets(idx).length === 0) continue;
+        cands.push({ from: idx, on, line });
+      }
+    }
+    const pick = cands.find((c) => c.on === "fail") || cands[0];
+    if (!pick) return null;
+    const role = state.playerArmy[pick.from].unit;
+    pick.question = `${HEROES[role].name} ${linkWord(role, pick.on)} kim devreye girsin?`;
+    pick.stage = "pick";
+    pick.linked = false;
+    return pick;
+  }
+
+  function enterFixPhase(res) {
+    state.phase = "prep";
+    state.selectedHeroRole = null;
+    state.revealOppOaths = true;
+    state.fx = [];
+    const sug = findFixSuggestion(res);
+    if (sug) {
+      state.fix = sug;
+      state.wireMode = true;
+      state.wireFromIdx = sug.from;
+    } else {
+      state.fix = { stage: "ready", linked: false, line: "", question: "" };
+      state.wireMode = false;
+      state.wireFromIdx = null;
+    }
+    syncPrepDisplayUnits();
+    bannerEl.classList.remove("show");
+    tutBar.classList.add("open");
+    updateUI();
+  }
+
+  function resetMatchRounds() {
+    state.round = 1;
+    state.roundWins = { s: 0, n: 0 };
+    state.fix = null;
+    state.playerOaths = [];
+    tutBar.classList.remove("open");
+  }
+
+  // --- DEFAULT 4v4 STARTER SQUAD (no links: you watch first!) ---
   function defaultPlayerSquad() {
     return {
       army: [
@@ -1062,35 +1158,35 @@
         { unit: "P", slot: 4 },
         { unit: "W", slot: 2 },
       ],
-      oaths: [
-        { from: 0, to: 1, on: "fail" },
-        { from: 1, to: 2, on: "success" },
-      ],
+      oaths: [],
     };
   }
 
-  // --- AUTOMATIC 15-SECOND 2v2 FIRST-OPEN INTRO (ZERO CLUTTER!) ---
-  function startTutorial(step = 1) {
+  // --- FIRST-OPEN LESSON: ROUND 1 WATCH, ROUND 2 FIX (2v2) ---
+  function startTutorial() {
     state.tutorialStep = 1;
+    state.round = 1;
+    state.roundWins = { s: 0, n: 0 };
+    state.fix = null;
     state.phase = "prep";
-    state.wireMode = true;
+    state.wireMode = false;
     state.wireFromIdx = null;
     state.selectedHeroRole = null;
     state.revealOppOaths = false;
     modalResult.classList.remove("open");
 
-    // Ultra-clear 2v2: Blue Okçu faces Red Dev Kalkan (Muhafız); wiring Okçu ×→ Kancacı solves it!
     state.currentOpp = {
-      name: "15 sn İlk Ders (2v2)", tag: "Okun kalkandan sekince B-Planın devreye girer!",
+      name: "İlk Ders (2v2)", tag: "Önce izle, sonra düzelt",
       army: [{ unit: "W", slot: 0 }, { unit: "R", slot: 2 }],
       oaths: [],
     };
     state.playerArmy = [
-      { unit: "R", slot: 3 }, // Sol-Arka: düşman Muhafız kalkanından SEKECEK!
-      { unit: "H", slot: 1 }, // Orta-Ön: ok sekince (×) güçlenip düşman kalkanı yana çeker!
+      { unit: "R", slot: 3 }, // Sol-Arka: düşmanın dev kalkanına takılacak
+      { unit: "H", slot: 1 }, // Orta-Ön
     ];
     state.playerOaths = [];
 
+    bannerEl.classList.remove("show");
     tutBar.classList.add("open");
     syncPrepDisplayUnits();
     updateUI();
@@ -1099,7 +1195,6 @@
   // --- ARENA SETUP ---
   function startNewArena(challengeOpp = null) {
     state.tutorialStep = 0;
-    tutBar.classList.remove("open");
     state.phase = "prep";
     state.wireMode = false;
     state.wireFromIdx = null;
@@ -1107,12 +1202,11 @@
     state.revealOppOaths = false;
     state.arenaIdx = 0;
     state.arenaResults = [null, null, null];
+    resetMatchRounds();
 
     // If coming out of 2v2 intro, restore full 4-hero starter squad cleanly
     if (state.playerArmy.length !== 4) {
-      const def = defaultPlayerSquad();
-      state.playerArmy = def.army;
-      state.playerOaths = def.oaths;
+      state.playerArmy = defaultPlayerSquad().army;
     }
 
     // Pick 3 distinct Ghost Armies (if URL challenge link, opponent #1 is the friend's army!)
@@ -1132,6 +1226,7 @@
     state.wireFromIdx = null;
     state.selectedHeroRole = null;
     state.revealOppOaths = false;
+    resetMatchRounds();
     state.currentOpp = state.arenaOpps[idx];
     modalResult.classList.remove("open");
     syncPrepDisplayUnits();
@@ -1207,9 +1302,9 @@
         SFX.oathFire(ev.on === "success");
         const a = duMap.get(ev.from), b = duMap.get(ev.to);
         if (a && b) {
-          state.fx.push({ kind: "oathArc", x1: a.ax, y1: a.ay, x2: b.ax, y2: b.ay, on: ev.on, t: 0, dur: 0.82 * fxScale });
+          state.fx.push({ kind: "oathArc", x1: a.ax, y1: a.ay, x2: b.ax, y2: b.ay, on: ev.on, label: linkShort(a.role, ev.on), t: 0, dur: 0.82 * fxScale });
           state.fx.push({ kind: "ring", x: b.ax, y: b.ay, color: ev.on === "success" ? "#fde047" : "#38bdf8", t: 0, dur: 0.72 * fxScale });
-          state.fx.push({ kind: "float", x: b.ax, y: b.ay - 28, text: ev.on === "success" ? "✓ YEMİN +1⚡" : "× B-PLANI +1⚡", color: ev.on === "success" ? "#fde047" : "#7dd3fc", t: 0, dur: 1.05 * fxScale });
+          state.fx.push({ kind: "float", x: b.ax, y: b.ay - 28, text: "⚡ DEVREYE GİRDİ +1", color: ev.on === "success" ? "#fde047" : "#7dd3fc", t: 0, dur: 1.05 * fxScale });
           b.anim = "attack"; b.animT = 0;
         }
       } else if (ev.kind === "shield_up") {
@@ -1354,28 +1449,50 @@
     state.activeActorIds = new Set();
     updateTurnBar();
     const res = state.battleResult;
+    const rw = res.winner;
+    if (rw === "south") state.roundWins.s++;
+    else if (rw === "north") state.roundWins.n++;
+
     if (state.tutorialStep > 0) {
-      try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {}
-      showBanner("🎓 MANTIĞI ÇÖZDÜN! 4v4 ARENA BAŞLADI");
-      setTimeout(() => startNewArena(), 1150);
+      if (state.round === 1) {
+        state.round = 2;
+        showBanner("1. TUR BİTTİ · ŞİMDİ DÜZELT");
+        enterFixPhase(res);
+      } else {
+        try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {}
+        showBanner(res.triggeredOaths > 0 ? "⚡ BAĞIN DEVREYE GİRDİ! ARENA BAŞLIYOR" : "ARENA BAŞLIYOR");
+        setTimeout(() => startNewArena(), 1600);
+      }
       return;
     }
 
-    state.arenaResults[state.arenaIdx] = res.winner === "south" ? "win" : (res.winner === "north" ? "loss" : "draw");
+    const decided = state.roundWins.s >= 2 || state.roundWins.n >= 2 || state.round >= 3;
+    if (!decided) {
+      const rTxt = rw === "south" ? "KAZANDIN" : (rw === "north" ? "KAYBETTİN" : "BERABERE");
+      showBanner(`${state.round}. TUR ${rTxt} · ◆${state.roundWins.s} – ▬${state.roundWins.n}`);
+      state.round++;
+      enterFixPhase(res);
+      return;
+    }
+    tutBar.classList.remove("open");
+    const mw = state.roundWins.s > state.roundWins.n ? "south" : (state.roundWins.n > state.roundWins.s ? "north" : "draw");
+
+    state.arenaResults[state.arenaIdx] = mw === "south" ? "win" : (mw === "north" ? "loss" : "draw");
     updateUI();
 
-    const title = res.winner === "south" ? "◆ ZAFER! MAKİNEN KAZANDI" : (res.winner === "north" ? "▬ YENİLDİN! KARŞI MAKİNE KUR" : "🤝 BERABERE!");
+    const title = mw === "south" ? "◆ MAÇI KAZANDIN!" : (mw === "north" ? "▬ MAÇI KAYBETTİN" : "🤝 BERABERE!");
     document.getElementById("resTitle").textContent = title;
     const wins = state.arenaResults.filter((x) => x === "win").length;
     document.getElementById("resArena").textContent = `ARENA ${state.arenaIdx + 1}/3 (${wins} Zafer)`;
-    document.getElementById("resScores").textContent = `◆ ${res.sAlive} taş (${res.sHp} Can) — ▬ ${res.nAlive} taş (${res.nHp} Can)`;
-    document.getElementById("resOaths").textContent = `${res.triggeredOaths} Yemin Tetiklendi`;
+    document.getElementById("resScores").textContent = `Turlar ◆ ${state.roundWins.s} – ▬ ${state.roundWins.n} · Son tur: ${res.sAlive}–${res.nAlive} taş`;
+    document.getElementById("resOaths").textContent = `${res.triggeredOaths} bağ devreye girdi (son tur)`;
 
     const oppOathText = (state.currentOpp.oaths || []).map((o) => {
-      const a = HEROES[state.currentOpp.army[o.from].unit].short;
+      const ar = state.currentOpp.army[o.from].unit;
+      const a = HEROES[ar].short;
       const b = HEROES[state.currentOpp.army[o.to].unit].short;
-      return `${a}${o.on === "success" ? "✓" : "×"}→${b}`;
-    }).join(" · ") || "Yeminsiz";
+      return `${a} ${linkShort(ar, o.on)}→${b}`;
+    }).join(" · ") || "Bağsız";
     document.getElementById("resOppOaths").textContent = oppOathText;
 
     const logLines = [];
@@ -1385,14 +1502,15 @@
     document.getElementById("resLog").innerHTML = logLines.map((l) => `<div>${l}</div>`).join("");
 
     const myOathsTxt = state.playerOaths.map((o) => {
-      const a = HEROES[state.playerArmy[o.from].unit].name;
+      const ar = state.playerArmy[o.from].unit;
+      const a = HEROES[ar].name;
       const b = HEROES[state.playerArmy[o.to].unit].name;
-      return `${a} ${o.on === "success" ? "✓" : "×"}→ ${b}`;
-    }).join(" | ") || "Yeminsiz";
+      return `${a} ${linkWord(ar, o.on)} → ${b}`;
+    }).join(" | ") || "Bağsız";
     document.getElementById("resShareBox").textContent =
-      `⚡ OATHWIRE — BEAT MY ARMY\n` +
-      `${res.winner === "south" ? "🏆" : "⚔"} ${state.currentOpp.name} karşısında ${res.sAlive}-${res.nAlive}\n` +
-      `Yeminlerim: ${myOathsTxt}`;
+      `⚡ OATHWIRE — ORDUMU YEN\n` +
+      `${mw === "south" ? "🏆" : "⚔"} ${state.currentOpp.name} karşısında turlar ${state.roundWins.s}-${state.roundWins.n}\n` +
+      `Bağlarım: ${myOathsTxt}`;
 
     const nextBtn = document.getElementById("btnNextOpp");
     nextBtn.textContent = state.arenaIdx < 2 ? "SIRADAKİ RAKİP →" : "YENİ ARENA ↻";
@@ -1413,28 +1531,38 @@
     btnTut.classList.toggle("on", state.tutorialStep > 0);
     btnWire.classList.toggle("on", state.wireMode);
     const minUnits = state.tutorialStep > 0 ? 2 : 4;
-    const introWired = state.tutorialStep > 0 && state.playerOaths.length > 0;
-    btnFight.disabled = state.phase !== "prep" || state.playerArmy.length < minUnits || (state.tutorialStep > 0 && !introWired);
-    btnFight.classList.toggle("pulse-go", state.phase === "prep" && introWired);
+    const picking = !!(state.fix && state.fix.stage === "pick");
+    const mustLink = state.tutorialStep > 0 && picking;
+    btnFight.disabled = state.phase !== "prep" || state.playerArmy.length < minUnits || mustLink;
+    btnFight.textContent = (state.tutorialStep > 0 && state.round === 1) ? "⚔ İZLE" : `⚔ ${state.round}. TUR`;
+    btnFight.classList.toggle("pulse-go", state.phase === "prep" && !picking && (state.tutorialStep > 0 || !!state.fix));
     updateTurnBar();
 
-    if (state.tutorialStep > 0 && state.phase === "prep") {
-      if (!introWired) {
-        tutTitle.textContent = "15 SN İLK MAÇ (1/2) · B-PLANI (×) BAĞLA";
-        tutDesc.textContent = "Okçun düşman dev kalkanından sekecek! Okçu'ya sonra Kancacı'ya dokun (ya da BAĞLA'ya bas).";
+    if (state.phase === "prep" && tutBar.classList.contains("open")) {
+      btnTutClose.textContent = state.tutorialStep > 0 ? "ATLA" : (picking ? "GEÇ" : "KAPAT");
+      if (state.tutorialStep > 0 && state.round === 1) {
+        tutTitle.textContent = "İLK DERS · 1. TUR: SADECE İZLE";
+        tutDesc.textContent = "Hiçbir şey ayarlama. Alttaki ⚔ İZLE'ye bas, kimin ne yaptığına bak.";
+        btnTutQuick.style.display = "none";
+      } else if (picking) {
+        tutTitle.textContent = state.fix.line;
+        tutDesc.textContent = `${state.fix.question} Parlayan kahramana dokun.`;
         btnTutQuick.style.display = "inline-flex";
-      } else {
-        tutTitle.textContent = "15 SN İLK MAÇ (2/2) · HARİKA! ŞİMDİ ÇARPIŞTIR";
-        tutDesc.textContent = "Okun sekince (×) Kancacı güçlenip düşman kalkanı yana çekecek — alttaki ⚔ ÇARPIŞTIR'a bas!";
+        btnTutQuick.textContent = "🔗 SEÇ";
+      } else if (state.fix) {
+        tutTitle.textContent = state.fix.linked ? `${state.round}. TUR · BAĞ HAZIR` : `${state.round}. TUR`;
+        tutDesc.textContent = state.fix.linked
+          ? "Aynı rakip, aynı yer. ⚔ bas ve bağlı kahramanın devreye girdiği anı izle."
+          : "İstersen kahramanlarının yerini değiştir, sonra ⚔ bas.";
         btnTutQuick.style.display = "none";
       }
     }
 
     if (state.currentOpp) {
       oppNameEl.textContent = state.tutorialStep > 0 ? `🎓 ${state.currentOpp.name}` : `▬ RAKİP: ${state.currentOpp.name}`;
-      oppHintEl.textContent = state.revealOppOaths || state.tutorialStep > 0
+      oppHintEl.textContent = state.tutorialStep > 0
         ? `${state.currentOpp.tag}`
-        : `${state.currentOpp.oaths.length} gizli yemin (?) · Karşı makine kur`;
+        : `TUR ${state.round}/3 · Skor ◆${state.roundWins.s} – ▬${state.roundWins.n}`;
     }
 
     // 5-hero bench chips (with crisp pixel-art hero portrait thumbnails!)
@@ -1459,7 +1587,7 @@
         if (state.wireMode) {
           if (!deployed) { showToast("Yemin bağlamak için önce kahramanı sahaya koy"); return; }
           if (state.wireFromIdx === null) { state.wireFromIdx = depIdx; }
-          else if (state.wireFromIdx === depIdx) { state.wireFromIdx = null; }
+          else if (state.wireFromIdx === depIdx) { if (!(state.fix && state.fix.stage === "pick")) state.wireFromIdx = null; }
           else { tryAddOath(state.wireFromIdx, depIdx); return; }
           updateUI(); return;
         }
@@ -1475,36 +1603,37 @@
       const o = state.playerOaths[i];
       const pill = document.createElement("div");
       if (o) {
-        const a = HEROES[state.playerArmy[o.from].unit];
+        const aRole = state.playerArmy[o.from].unit;
+        const a = HEROES[aRole];
         const b = HEROES[state.playerArmy[o.to].unit];
         const isS = o.on === "success";
         pill.className = "oath-pill " + (isS ? "active-succ" : "active-fail");
-        pill.textContent = `${a.ico}${isS ? "✓" : "×"}→${b.ico} ✕`;
-        pill.title = "Tıkla: ✓/× değiştir · Çift tıkla veya sağdan sil";
+        pill.textContent = `${a.short} ${linkShort(aRole, o.on)}→${b.short} ✕`;
+        pill.title = "Tıkla: 'vurursa' ↔ 'takılırsa' değiştir · Sağdaki ✕ ile sil";
         pill.addEventListener("click", (e) => {
           if (state.phase !== "prep") return;
           SFX.ensure(); SFX.click();
           const rect = pill.getBoundingClientRect();
           if (e.clientX - rect.left > rect.width - 22) {
             state.playerOaths.splice(i, 1);
-            showToast("Yemin kaldırıldı");
+            showToast("Bağ kaldırıldı");
           } else {
             o.on = o.on === "success" ? "fail" : "success";
             SFX.oathFire(o.on === "success");
-            showToast(o.on === "success" ? `${a.name} BAŞARIRSA (✓) → ${b.name}` : `${a.name} BAŞARISIZSA (×) → ${b.name}`);
+            showToast(`${a.name} ${linkWord(aRole, o.on)} → ${b.name} devreye girer`);
           }
           updateUI();
         });
       } else {
         pill.className = "oath-pill";
-        pill.textContent = `+ YEMİN ${i + 1}`;
+        pill.textContent = `+ BAĞ ${i + 1}`;
         pill.addEventListener("click", () => {
           if (state.phase !== "prep") return;
           SFX.ensure(); SFX.click();
           state.wireMode = true;
           state.wireFromIdx = null;
           state.selectedHeroRole = null;
-          showToast("Önce tetikleyici kahramana, sonra bağlanacak kahramana dokun");
+          showToast("Önce ilk kahramana, sonra devreye girecek kahramana dokun");
           updateUI();
         });
       }
@@ -1512,36 +1641,37 @@
     }
 
     // Info Card text (fixed 2-line height, zero jump!)
-    const capUnits = state.tutorialStep > 0 ? 2 : 4;
-    const capOaths = state.tutorialStep > 0 ? 1 : 2;
-    infoBadge.textContent = `${state.playerArmy.length}/${capUnits} · ${state.playerOaths.length}/${capOaths} YEMİN`;
+    infoBadge.textContent = state.tutorialStep > 0
+      ? `İLK DERS · TUR ${state.round}/2`
+      : `TUR ${state.round}/3 · ${state.playerOaths.length}/2 BAĞ`;
     if (state.phase === "battle") {
-      infoTitle.textContent = "⚔ Çarpışma İzleniyor...";
-      infoSub.textContent = "✓ Düz altın = Başarınca tetiklenir · × Kesikli camgöbeği = Sekerse / boşa çıkarsa B-Planı!";
-    } else if (state.tutorialStep > 0) {
-      if (state.playerOaths.length === 0) {
-        infoTitle.textContent = "👆 Okçu → Kancacı'ya dokun (B-Planı kur)";
-        infoSub.textContent = "Okun kalkandan sekince (×) Kancacı güçlenip kalkanlı düşmanı yana çekecek!";
-      } else {
-        infoTitle.textContent = "✓ B-Planı bağlı! Şimdi ⚔ ÇARPIŞTIR'a bas!";
-        infoSub.textContent = "Okun kalkandan sekişini ve Kancacı'nın zincirle karşılık verişini izle!";
-      }
+      infoTitle.textContent = "⚔ İzle: kim ne yapıyor?";
+      infoSub.textContent = "Altın ışık bir kahramandan diğerine akarsa: bağlı kahraman devreye girdi, +1 güçle saldırıyor.";
+    } else if (picking) {
+      infoTitle.textContent = `👆 ${state.fix.question}`;
+      infoSub.textContent = "Parlayan kahramanlardan birine dokun. O an gelince +1 güçle saldırır.";
+    } else if (state.tutorialStep > 0 && state.round === 1) {
+      infoTitle.textContent = "👀 1. tur: sadece izle";
+      infoSub.textContent = "Hiçbir şey bağlı değil. Ne olduğunu gör, 2. turda düzelteceksin.";
     } else if (state.wireMode) {
       if (state.wireFromIdx !== null) {
         const fn = HEROES[state.playerArmy[state.wireFromIdx].unit].name;
-        infoTitle.textContent = `🔗 ${fn} → Hangi kahramanı tetiklesin?`;
-        infoSub.textContent = "Bağlamak istediğin 2. kahramana dokun (tetiklenen kahraman ⚡ +1 GÜÇ alır!)";
+        infoTitle.textContent = `🔗 ${fn} → kim devreye girsin?`;
+        infoSub.textContent = "Devreye girecek kahramana dokun. O an gelince +1 güçle saldırır.";
       } else {
-        infoTitle.textContent = "🔗 YEMİN BAĞLA — 1. kahramana, sonra 2. kahramana dokun";
-        infoSub.textContent = "Bağlı kahraman tetiklenince +1 güçle ateşlenir · Alttaki yemine dokunarak ✓ / × değiştir";
+        infoTitle.textContent = "🔗 BAĞ KUR — önce ilk kahramana dokun";
+        infoSub.textContent = "Sonra devreye girecek kahramana dokun. Alttaki bağa dokunarak 'vurursa' ↔ 'takılırsa' değiştir.";
       }
     } else if (state.selectedHeroRole) {
       const sp = HEROES[state.selectedHeroRole];
       infoTitle.textContent = `◆ ${sp.name} (${sp.hp} Can) — Yerleştirmek için bir kareye dokun`;
       infoSub.textContent = sp.desc;
+    } else if (state.round === 1) {
+      infoTitle.textContent = "1. tur: önce izle — ⚔ 1. TUR'a bas";
+      infoSub.textContent = "İstersen kahramanlarının yerini değiştir. Bağları turlar arasında, gördüğüne göre kuracaksın.";
     } else {
-      infoTitle.textContent = "4 kahramanını diz, 🔗 YEMİN bağla, çarpıştır!";
-      infoSub.textContent = "Alttaki yemin kutusuna dokunarak ✓ (Başarırsa) ↔ × (Sekerse / B-Planı) anında çevirebilirsin!";
+      infoTitle.textContent = `${state.round}. tur hazır — ⚔ bas`;
+      infoSub.textContent = "Aynı rakip, aynı yer. Bağının devreye girdiği anı izle. 2 turu alan kazanır.";
     }
   }
 
@@ -1614,7 +1744,7 @@
   }
 
   // --- DRAWING ---
-  function drawOathWire(x1, y1, x2, y2, on, bright = false) {
+  function drawOathWire(x1, y1, x2, y2, on, bright = false, label = null) {
     const isS = on === "success";
     const sameCol = Math.abs(x1 - x2) < 8;
     const mx = sameCol ? x1 + 36 : (x1 + x2) / 2 + (x1 < x2 ? -12 : 12);
@@ -1627,17 +1757,19 @@
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Midpoint condition badge (✓ or × — colorblind-proof!)
+    // Plain-Turkish condition pill (takılırsa / vurursa / kırılırsa)
     const bx = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
     const by = 0.25 * y1 + 0.5 * my + 0.25 * y2;
     ctx.fillStyle = isS ? "#422006" : "#082f49";
     ctx.strokeStyle = isS ? "#fde047" : "#7dd3fc";
     ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(bx, by, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const txt = label || (isS ? "vurursa" : "takılırsa");
+    ctx.font = "900 8.6px Inter, sans-serif";
+    const tw = Math.max(24, ctx.measureText(txt).width + 10);
+    ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - 8, tw, 16, 6); ctx.fill(); ctx.stroke();
     ctx.fillStyle = isS ? "#fef08a" : "#e0f2fe";
-    ctx.font = "900 11px Inter, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(isS ? "✓" : "×", bx, by + 0.5);
+    ctx.fillText(txt, bx, by + 0.5);
     ctx.restore();
   }
 
@@ -1855,57 +1987,64 @@
       ctx.restore();
     }
 
-    // 4a. PULSING 2v2 INTRO GUIDE ARROW (IMPOSSIBLE TO MISS ON FIRST VISIT!)
-    if (state.tutorialStep > 0 && state.phase === "prep" && state.playerOaths.length === 0) {
-      const a = state.displayUnits.find((u) => u.id === "s0");
-      const b = state.displayUnits.find((u) => u.id === "s1");
-      if (a && b) {
-        const pulse = 0.5 + 0.5 * Math.sin(tSec * 6);
-        ctx.save();
-        ctx.strokeStyle = `rgba(56,189,248,${0.55 + pulse * 0.45})`;
-        ctx.lineWidth = 3.2;
-        ctx.setLineDash([7, 5]);
-        ctx.lineDashOffset = -tSec * 36;
-        ctx.beginPath(); ctx.moveTo(a.ax, a.ay); ctx.quadraticCurveTo((a.ax + b.ax) / 2 - 14, (a.ay + b.ay) / 2 - 18, b.ax, b.ay); ctx.stroke();
-        ctx.setLineDash([]);
-        // Pulsing tap rings on Okçu (1) and Kancacı (2)
-        const targetUnit = state.wireFromIdx === 0 ? b : a;
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(targetUnit.ax, targetUnit.ay + 6, 26 + pulse * 8, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = "rgba(8,18,30,0.92)";
-        ctx.beginPath(); ctx.roundRect(targetUnit.ax - 44, targetUnit.ay + 24, 88, 18, 6); ctx.fill();
-        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.3; ctx.stroke();
-        ctx.fillStyle = "#fef08a";
+    // 4a. FIX PHASE: point at the hero that just failed/succeeded + glow on who can step in
+    if (state.phase === "prep" && state.fix && state.fix.stage === "pick") {
+      const src = state.displayUnits.find((u) => u.id === `s${state.fix.from}`);
+      const pulse = 0.5 + 0.5 * Math.sin(tSec * 6);
+      const tag = (txt, x, y, col) => {
         ctx.font = "900 9px Inter, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(state.wireFromIdx === 0 ? "2. BUNA DOKUN" : "1. BUNA DOKUN", targetUnit.ax, targetUnit.ay + 33.5);
+        const w = ctx.measureText(txt).width + 14;
+        ctx.fillStyle = "rgba(8,18,30,0.94)";
+        ctx.beginPath(); ctx.roundRect(x - w / 2, y - 9, w, 18, 6); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(txt, x, y + 0.5);
+      };
+      if (src) {
+        ctx.save();
+        ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(src.ax, src.ay + 4, 30, 0, Math.PI * 2); ctx.stroke();
+        const sRole = state.playerArmy[state.fix.from].unit;
+        tag(state.fix.on === "fail" ? (sRole === "R" ? "TAKILDI" : "BOŞA GİTTİ") : "VURDU", src.ax, src.ay + 20, "#fdba74");
+        for (const i of eligibleTargets(state.fix.from)) {
+          const t = state.displayUnits.find((u) => u.id === `s${i}`);
+          if (!t) continue;
+          ctx.strokeStyle = `rgba(253,224,71,${0.5 + pulse * 0.5})`;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([6, 5]);
+          ctx.lineDashOffset = -tSec * 30;
+          ctx.beginPath(); ctx.moveTo(src.ax, src.ay); ctx.lineTo(t.ax, t.ay); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(t.ax, t.ay + 4, 24 + pulse * 6, 0, Math.PI * 2); ctx.stroke();
+          tag("DOKUN", t.ax, t.ay + 20, "#fef08a");
+        }
         ctx.restore();
       }
     }
 
-    // 4b. OATH WIRES DRAWN ON TOP OF HEROES (ZERO OCCLUSION FOR ✓/× BADGES!)
+    // 4b. LINK WIRES DRAWN ON TOP OF HEROES (PLAIN-TURKISH LABELS!)
     const showPlayerWires = state.phase === "prep" && (state.wireMode || state.playerOaths.length > 0);
     if (showPlayerWires) {
       for (const o of state.playerOaths) {
         const a = state.displayUnits.find((u) => u.id === `s${o.from}`);
         const b = state.displayUnits.find((u) => u.id === `s${o.to}`);
-        if (a && b) drawOathWire(a.ax, a.ay, b.ax, b.ay, o.on, state.wireMode);
+        if (a && b) drawOathWire(a.ax, a.ay, b.ax, b.ay, o.on, state.wireMode, linkShort(state.playerArmy[o.from].unit, o.on));
       }
     }
     if (state.revealOppOaths && state.currentOpp) {
       for (const o of (state.currentOpp.oaths || [])) {
         const a = state.displayUnits.find((u) => u.id === `n${o.from}`);
         const b = state.displayUnits.find((u) => u.id === `n${o.to}`);
-        if (a && b) drawOathWire(a.ax, a.ay, b.ax, b.ay, o.on, false);
+        if (a && b) drawOathWire(a.ax, a.ay, b.ax, b.ay, o.on, false, linkShort(state.currentOpp.army[o.from].unit, o.on));
       }
     }
 
-    // 5. PHYSICAL COMBAT FX & TRAVELING OATH ORBS (ZERO-LOG VISUAL CLARITY!)
+    // 5. PHYSICAL COMBAT FX & TRAVELING LINK ORBS
     for (const f of state.fx) {
       const p = Math.min(1, f.t / f.dur);
       if (f.kind === "oathArc") {
-        drawOathWire(f.x1, f.y1, f.x2, f.y2, f.on, true);
+        drawOathWire(f.x1, f.y1, f.x2, f.y2, f.on, true, f.label);
         const sameCol = Math.abs(f.x1 - f.x2) < 8;
         const mx = sameCol ? f.x1 + 36 : (f.x1 + f.x2) / 2 + (f.x1 < f.x2 ? -12 : 12);
         const my = sameCol ? (f.y1 + f.y2) / 2 : (f.y1 + f.y2) / 2 - (Math.abs(f.y1 - f.y2) < 8 ? 26 : 12);
@@ -2102,12 +2241,12 @@
     const existingIdx = state.playerArmy.findIndex((x) => x.slot === slot);
 
     if (state.wireMode) {
-      if (existingIdx < 0) { showToast("Yemin bağlamak için bir kahramana dokun"); return; }
+      if (existingIdx < 0) { showToast("Bağ kurmak için bir kahramana dokun"); return; }
       SFX.click();
       if (state.wireFromIdx === null) {
         state.wireFromIdx = existingIdx;
       } else if (state.wireFromIdx === existingIdx) {
-        state.wireFromIdx = null;
+        if (!(state.fix && state.fix.stage === "pick")) state.wireFromIdx = null;
       } else {
         tryAddOath(state.wireFromIdx, existingIdx);
         return;
@@ -2164,13 +2303,23 @@
   });
   btnFight.addEventListener("click", startBattle);
   btnSpeed.addEventListener("click", () => { SFX.click(); state.speedMult = state.speedMult === 1 ? 2 : 1; updateUI(); });
-  btnTut.addEventListener("click", () => { SFX.click(); if (state.tutorialStep > 0) { try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {} startNewArena(); } else startTutorial(1); });
+  btnTut.addEventListener("click", () => { SFX.click(); if (state.tutorialStep > 0) { try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {} startNewArena(); } else startTutorial(); });
   btnTutQuick.addEventListener("click", () => {
-    if (state.phase !== "prep" || state.tutorialStep === 0) return;
+    if (state.phase !== "prep" || !state.fix || state.fix.stage !== "pick") return;
     SFX.ensure();
-    if (state.playerOaths.length === 0) tryAddOath(0, 1);
+    const el = eligibleTargets(state.fix.from);
+    if (el.length > 0) tryAddOath(state.fix.from, el[0]);
   });
-  btnTutClose.addEventListener("click", () => { SFX.click(); try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {} startNewArena(); });
+  btnTutClose.addEventListener("click", () => {
+    SFX.click();
+    if (state.tutorialStep > 0) { try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {} startNewArena(); return; }
+    if (state.fix && state.fix.stage === "pick") {
+      state.fix.stage = "ready"; state.wireMode = false; state.wireFromIdx = null;
+      updateUI(); return;
+    }
+    tutBar.classList.remove("open");
+    updateUI();
+  });
   btnGray.addEventListener("click", () => {
     SFX.click();
     appEl.classList.toggle("grayscale");
@@ -2187,9 +2336,14 @@
     SFX.click();
     modalResult.classList.remove("open");
     state.phase = "prep";
-    state.revealOppOaths = true; // Now you know their secret oaths — counter-build them!
+    state.revealOppOaths = true;
+    state.round = 1;
+    state.roundWins = { s: 0, n: 0 };
+    state.fix = null;
+    state.arenaResults[state.arenaIdx] = null;
+    tutBar.classList.remove("open");
     syncPrepDisplayUnits();
-    showToast("Rakibin gizli yeminlerini gördün — şimdi karşı makine kur!");
+    showToast("Aynı rakibe tekrar! Bağların duruyor, istersen değiştir.");
     updateUI();
   });
   document.getElementById("btnNextOpp").addEventListener("click", () => {
