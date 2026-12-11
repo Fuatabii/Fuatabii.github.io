@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>OATHWIRE v2.0 · Savaş Yemini</title>
+<style>
+  :root {
+    --bg: #070c11;
+    --panel: #0d161f;
+    --brass: #b88e4d;
+    --brass-hi: #e2bd7c;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --red: #f43f5e;
+    --green: #22c55e;
+    --text: #e8eef5;
+    --muted: #93a7ba;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 35%, #111d28 0%, #05090e 100%);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #app {
+    position: relative;
+    width: 100%; max-width: 430px;
+    height: 100dvh; max-height: 900px;
+    display: flex; flex-direction: column;
+    background: var(--bg);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.82), 0 0 0 1px rgba(184,142,77,0.38);
+    overflow: hidden;
+  }
+  #app.grayscale { filter: grayscale(100%); }
+
+  /* TOP HUD */
+  #topHud {
+    flex: 0 0 auto;
+    padding: 6px 8px;
+    background: linear-gradient(180deg, #131f2a 0%, #0b131b 100%);
+    border-bottom: 1.5px solid rgba(184,142,77,0.45);
+    display: flex; flex-direction: column; gap: 5px;
+    z-index: 6;
+  }
+  .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .brand-pill {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 900; letter-spacing: 0.04em; color: #f8e2b2;
+    white-space: nowrap;
+  }
+  .arena-dots { display: flex; gap: 4px; align-items: center; }
+  .arena-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #1a2634; border: 1.5px solid #5c6f82;
+  }
+  .arena-dot.win { background: #38bdf8; border-color: #bae6fd; box-shadow: 0 0 6px rgba(56,189,248,0.65); }
+  .arena-dot.loss { background: #f43f5e; border-color: #fecdd3; }
+  .arena-dot.cur { border-color: #fbbf24; box-shadow: 0 0 6px rgba(251,191,36,0.6); }
+
+  .badge-btn {
+    background: rgba(184,142,77,0.16);
+    border: 1px solid rgba(184,142,77,0.5);
+    padding: 3px 6px; border-radius: 6px;
+    font-size: 9.5px; font-weight: 800; color: #f6dfad;
+    cursor: pointer; white-space: nowrap;
+  }
+  .badge-btn.on { background: rgba(245,158,11,0.28); border-color: #fbbf24; color: #fef3c7; }
+  .icon-btn {
+    width: 24px; height: 24px; border-radius: 6px;
+    border: 1px solid rgba(184,142,77,0.42);
+    background: rgba(255,255,255,0.04); color: #e6d3aa;
+    font-size: 11px; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .icon-btn.on { border-color: #fbbf24; background: rgba(245,158,11,0.22); color: #fef3c7; }
+
+  .opp-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 3px 7px; border-radius: 6px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.25);
+    font-size: 10.2px; font-weight: 700; color: #fde68a;
+  }
+  .opp-sub { font-size: 9.5px; color: #cbd5e1; white-space: nowrap; }
+
+  /* LIVE TURN-ORDER TIMELINE STRIP */
+  .turn-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    padding: 2px 5px; border-radius: 6px;
+    background: rgba(8,16,26,0.85);
+    border: 1px solid rgba(125,211,252,0.22);
+  }
+  .turn-lbl { font-size: 8.4px; font-weight: 900; color: #94a3b8; letter-spacing: 0.04em; white-space: nowrap; margin-right: 2px; }
+  .turn-steps { display: flex; align-items: center; gap: 2px; flex: 1; justify-content: space-between; }
+  .turn-step {
+    font-size: 9px; font-weight: 800; color: #cbd5e1;
+    padding: 2px 4px; border-radius: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.16s; white-space: nowrap;
+  }
+  .turn-step.active {
+    background: rgba(250,204,21,0.28);
+    border-color: #fde047; color: #fef9c3;
+    box-shadow: 0 0 8px rgba(250,204,21,0.55);
+    transform: scale(1.06);
+  }
+  .turn-step.oath-step.active {
+    background: rgba(56,189,248,0.3);
+    border-color: #7dd3fc; color: #e0f2fe;
+    box-shadow: 0 0 9px rgba(56,189,248,0.65);
+  }
+  .turn-arr { font-size: 8px; color: #64748b; }
+
+  /* STAGE */
+  #stageWrap {
+    position: relative;
+    flex: 1 1 auto; min-height: 0; width: 100%;
+    background: #071017; overflow: hidden;
+  }
+  #gameCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block; image-rendering: pixelated; image-rendering: crisp-edges;
+    touch-action: none; cursor: pointer;
+  }
+  #banner {
+    position: absolute; top: 8px; left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    padding: 5px 13px; border-radius: 99px;
+    background: rgba(8,15,24,0.95);
+    border: 1.5px solid rgba(251,191,36,0.75);
+    color: #fef3c7; font-size: 11px; font-weight: 900;
+    letter-spacing: 0.03em; pointer-events: none;
+    opacity: 0; transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap; z-index: 9;
+  }
+  #banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* TUTORIAL OVERLAY */
+  #tutBar {
+    position: absolute; top: 6px; left: 8px; right: 8px;
+    padding: 7px 10px; border-radius: 10px;
+    background: rgba(8,16,26,0.96);
+    border: 1.5px solid #fbbf24;
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    z-index: 11; box-shadow: 0 10px 26px rgba(0,0,0,0.7);
+  }
+  #tutBar.open { display: flex; }
+  .tut-title { font-size: 10.6px; font-weight: 900; color: #fde68a; }
+  .tut-desc { font-size: 10px; color: #e2e8f0; line-height: 1.28; margin-top: 2px; }
+
+  /* BOTTOM CONTROL DECK (fixed invariant height — zero board shift!) */
+  #bottomHud {
+    flex: 0 0 auto;
+    padding: 6px 8px 8px;
+    background: linear-gradient(0deg, #091017 0%, #111c26 100%);
+    border-top: 1.5px solid rgba(184,142,77,0.45);
+    display: flex; flex-direction: column; gap: 6px;
+    z-index: 6;
+  }
+  .info-card {
+    padding: 5px 8px; border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .info-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .info-title { font-size: 11.2px; font-weight: 800; color: #eef4fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info-badge { font-size: 9.8px; font-weight: 800; color: #fde68a; white-space: nowrap; }
+  .info-sub { font-size: 9.9px; color: var(--muted); line-height: 13px; min-height: 26px; max-height: 26px; overflow: hidden; }
+
+  /* 5-HERO ROSTER STRIP */
+  .bench-row {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  }
+  .hero-chip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px 2px; border-radius: 7px;
+    background: rgba(14,25,38,0.88);
+    border: 1.5px solid rgba(125,211,252,0.28);
+    cursor: pointer; transition: all 0.14s;
+    position: relative;
+  }
+  .hero-chip.deployed {
+    background: rgba(16,42,66,0.92);
+    border-color: rgba(56,189,248,0.8);
+  }
+  .hero-chip.selected {
+    border-color: #fde047;
+    box-shadow: 0 0 10px rgba(253,224,71,0.45);
+    transform: translateY(-1px);
+  }
+  .hero-chip.oath-src {
+    border-color: #fb923c;
+    box-shadow: 0 0 10px rgba(251,146,60,0.5);
+  }
+  .hero-ico { font-size: 14px; line-height: 1; }
+  .hero-nm { font-size: 8.6px; font-weight: 800; color: #e2e8f0; margin-top: 2px; }
+  .hero-st { font-size: 7.6px; font-weight: 700; color: #7dd3fc; }
+  .hero-chip:not(.deployed) .hero-st { color: #94a3b8; }
+
+  /* OATH CHIPS + ACTION ROW */
+  .oath-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  }
+  .oath-slots { display: flex; gap: 4px; flex: 1; min-width: 0; }
+  .oath-pill {
+    flex: 1; min-width: 0;
+    padding: 5px 5px; border-radius: 7px;
+    background: rgba(255,255,255,0.04);
+    border: 1.2px dashed rgba(184,142,77,0.45);
+    color: #94a3b8; font-size: 9.2px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .oath-pill.active-succ {
+    border-style: solid; border-color: #fde047;
+    background: rgba(234,179,8,0.16); color: #fef08a;
+  }
+  .oath-pill.active-fail {
+    border-style: dashed; border-color: #38bdf8;
+    background: rgba(56,189,248,0.16); color: #bae6fd;
+  }
+
+  .btn-wire {
+    padding: 7px 9px; border-radius: 8px;
+    border: 1.5px solid rgba(56,189,248,0.65);
+    background: rgba(14,44,68,0.85); color: #bae6fd;
+    font-weight: 800; font-size: 10.2px; cursor: pointer; white-space: nowrap;
+  }
+  .btn-wire.on {
+    border-color: #fde047; background: rgba(234,179,8,0.26); color: #fef9c3;
+    box-shadow: 0 0 10px rgba(250,204,21,0.35);
+  }
+  .btn-fight {
+    padding: 7px 12px; border-radius: 8px;
+    border: 1.5px solid #e5bd6c;
+    background: linear-gradient(180deg, #c2913c 0%, #875e1c 100%);
+    color: #fff9ec; font-weight: 900; font-size: 11px;
+    letter-spacing: 0.04em; cursor: pointer; white-space: nowrap;
+  }
+  .btn-fight:active { transform: scale(0.97); }
+  .btn-fight:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.5); }
+  .btn-sec {
+    padding: 7px 9px; border-radius: 8px;
+    border: 1px solid rgba(184,142,77,0.42);
+    background: rgba(255,255,255,0.05); color: #e6d5b2;
+    font-weight: 700; font-size: 10px; cursor: pointer; white-space: nowrap;
+  }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(5,9,14,0.86); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center;
+    padding: 14px; z-index: 20;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 365px; max-height: 90%; overflow-y: auto;
+    background: linear-gradient(180deg, #131e2a 0%, #0b121a 100%);
+    border: 1.5px solid rgba(184,142,77,0.62); border-radius: 14px;
+    padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .modal-title {
+    font-size: 14.5px; font-weight: 900; color: #f6dfad;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .rules-list { font-size: 11.2px; color: #cbd5e1; line-height: 1.45; display: flex; flex-direction: column; gap: 6px; }
+  .rules-list b { color: #f6dfad; }
+  .stat-row {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 11.4px; padding: 6px 9px; border-radius: 8px;
+    background: rgba(255,255,255,0.045);
+  }
+  .log-box {
+    background: #070d14; border: 1px solid rgba(184,142,77,0.35);
+    border-radius: 8px; padding: 8px; max-height: 120px; overflow-y: auto;
+    font-size: 10.6px; line-height: 1.45; color: #dbeafe;
+  }
+  .share-box {
+    background: #070d14; border: 1px solid rgba(56,189,248,0.38);
+    border-radius: 8px; padding: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.8px; line-height: 1.4; color: #bae6fd;
+    white-space: pre-wrap; text-align: center;
+  }
+  #toast {
+    position: absolute; bottom: 138px; left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(12,20,30,0.97); border: 1px solid #d4a652;
+    color: #fef3c7; padding: 6px 12px; border-radius: 99px;
+    font-size: 10.8px; font-weight: 700; opacity: 0;
+    pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    z-index: 30; max-width: 92%; text-align: center; line-height: 1.25;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topHud">
+    <div class="hud-row">
+      <div class="brand-pill">
+        <span>⚡ OATHWIRE</span>
+        <div id="arenaDots" class="arena-dots" title="3 Maçlık Arena"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:3px;">
+        <span id="fpsBadge" class="badge-btn" style="cursor:default;color:#93c5fd;">60</span>
+        <button id="btnSpeed" class="badge-btn" title="Çarpışma Hızı">1×</button>
+        <button id="btnTut" class="badge-btn" title="45 sn Savaş Yemini Öğreticisi">ÖĞR</button>
+        <button id="btnGray" class="icon-btn" title="Gri Tonlu Renk Körlüğü Testi">◐</button>
+        <button id="btnMute" class="icon-btn" title="Ses">🔊</button>
+        <button id="btnRules" class="icon-btn" title="Kurallar">?</button>
+      </div>
+    </div>
+    <div class="opp-bar">
+      <span id="oppName">▬ RAKİP: Demir Duvar</span>
+      <span id="oppHint" class="opp-sub">2 gizli yemin (?) · Karşı makine kur</span>
+    </div>
+    <div id="turnBar" class="turn-bar" title="Her dalgada kahramanların ateşleme sırası (Yeminle bağlı olanlar tetiklenince ateşlenir)">
+      <span class="turn-lbl">SIRA</span>
+      <div class="turn-steps">
+        <span class="turn-step" data-phase="W">①🛡</span><span class="turn-arr">›</span>
+        <span class="turn-step" data-phase="R">②➹</span><span class="turn-arr">›</span>
+        <span class="turn-step" data-phase="H">③🪝</span><span class="turn-arr">›</span>
+        <span class="turn-step" data-phase="B">④🐏</span><span class="turn-arr">›</span>
+        <span class="turn-step" data-phase="P">⑤💣</span><span class="turn-arr">›</span>
+        <span class="turn-step oath-step" data-phase="OATH">⚡Y</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+    <div id="banner">⚡ OATHWIRE v2.0 · SAVAŞ YEMİNİ</div>
+    <div id="tutBar">
+      <div>
+        <div id="tutTitle" class="tut-title">ÖĞRETİCİ 1/2 · HESAPLANMIŞ BAŞARISIZLIK</div>
+        <div id="tutDesc" class="tut-desc">—</div>
+      </div>
+      <button id="btnTutClose" class="btn-sec">ÇIK</button>
+    </div>
+  </main>
+
+  <footer id="bottomHud">
+    <div class="info-card">
+      <div class="info-head">
+        <div id="infoTitle" class="info-title">5 kahramandan 4'ünü diz, 2 Savaş Yemini bağla</div>
+        <span id="infoBadge" class="info-badge">4/4 · 2/2 YEMİN</span>
+      </div>
+      <div id="infoSub" class="info-sub">Yeminle tetiklenen kahraman ⚡ YEMİN GÜCÜ (+1) kazanır · Yemin dokunuşu ✓/× değiştirir</div>
+    </div>
+
+    <div id="benchRow" class="bench-row"></div>
+
+    <div class="oath-row">
+      <div id="oathSlots" class="oath-slots"></div>
+      <button id="btnWire" class="btn-wire" title="Kahramanlar arasına Yemin bağla">🔗 YEMİN</button>
+      <button id="btnFight" class="btn-fight">⚔ ÇARPIŞTIR</button>
+    </div>
+  </footer>
+
+  <!-- RULES MODAL -->
+  <div id="modalRules" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>OATHWIRE v2.0 — NASIL OYNANIR?</span>
+        <button id="closeRules" class="icon-btn">✕</button>
+      </div>
+      <div class="rules-list">
+        <div><b>1. 4 Kahraman + 2 Savaş Yemini:</b> 5 kahramandan 4'ünü 3 koridora (Ön/Arka) diz. <b>🔗 YEMİN</b> ile en fazla <b>2 bağ</b> kur: <b>✓ Başarı</b> (düz altın) veya <b>× Başarısızlık / B-Planı</b> (kesikli camgöbeği).</div>
+        <div><b>2. ⚡ YEMİN GÜCÜ (+1):</b> Yeminle tetiklenen kahraman güçlenerek ateşlenir! (Tüm kahramanlar 2 Can; tek hamlede öldürmek için Yemin veya domino kombosu kur!)</div>
+        <div><b>3. 5 Kahraman:</b>
+          <br>• <b>🛡 Muhafız:</b> Koridorunu ilk Ok/Bombadan korur (<b>✓</b> blok · <b>×</b> kırılırsa/boş kalırsa · <i>Yeminli: 1 yansıtır</i>).
+          <br>• <b>➹ Okçu:</b> Koridorundaki ilk düşmana 1 ok atar (<b>×</b> kalkandan sekerse/boşsa · <i>Yeminli: 2 hasar!</i>).
+          <br>• <b>🪝 Kancacı:</b> Komşu koridordan düşmanı kendi koridoruna çeker (<i>Yeminli: +1 hasar!</i>).
+          <br>• <b>🐏 Koçbaşı:</b> Kalkanı kırar, 1 hasar + geriye iter; arkada dostu varsa <b>+1 DOMİNO</b> ikisine! (<i>Yeminli: 2 taban hasar!</i>).
+          <br>• <b>💣 Bombacı:</b> Rakip <b>Ön Sıra</b>ya 3 koridor geniş patlama (1 hasar · <i>Yeminli: kendi koridorunda 2 hasar!</i>).</div>
+        <div><b>4. Asenkron PvP &amp; "Ordumu Yen":</b> Gerçek/kayıtlı hayalet ordularla 3 maçlık arenada kapış. Kendi ordunun linkini arkadaşına at — bakalım makineni kırabilecek mi!</div>
+      </div>
+      <button id="closeRulesBtn" class="btn-fight" style="width:100%;">ANLADIM</button>
+    </div>
+  </div>
+
+  <!-- CLASH RESULT MODAL -->
+  <div id="modalResult" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span id="resTitle">◆ ZAFER!</span>
+        <span id="resArena" style="font-size:11.5px;color:#38bdf8;">ARENA 1/3</span>
+      </div>
+      <div class="stat-row">
+        <span>Hayatta Kalan / Kalan Can</span>
+        <b id="resScores">—</b>
+      </div>
+      <div class="stat-row">
+        <span>Tetiklenen Savaş Yeminleri</span>
+        <b id="resOaths" style="color:#fde047;">—</b>
+      </div>
+      <div class="stat-row">
+        <span>Rakibin Gizli Yeminleri Açıldı</span>
+        <b id="resOppOaths" style="color:#fdba74;text-align:right;">—</b>
+      </div>
+      <div id="resLog" class="log-box"></div>
+      <div id="resShareBox" class="share-box"></div>
+      <div style="display:flex;gap:6px;">
+        <button id="btnReplay" class="btn-sec">↺ İZLE</button>
+        <button id="btnRematch" class="btn-sec" style="flex:1;">🔧 KARŞI KUR</button>
+        <button id="btnNextOpp" class="btn-fight" style="flex:1;">SIRADAKİ →</button>
+      </div>
+      <button id="btnShareLink" class="btn-wire" style="width:100%;">🔗 "ORDUMU YEN" MEYDAN OKUMA LİNKİNİ KOPYALA</button>
+    </div>
+  </div>
+
+  <div id="toast">Hazır!</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- LOCKED YOL 1 PURE 2B BÜYÜLÜ VADİ ASSETS ---
+  const ASSETS = {
+    arena: "assets_starglade/arena_pixel.png",
+    waterMask: "assets_starglade/arena_water_mask.png",
+    blue_idle: "assets_starglade/blue_idle.png",
+    blue_walk: "assets_starglade/blue_walk.png",
+    blue_attack: "assets_starglade/blue_attack.png",
+    red_idle: "assets_starglade/red_idle.png",
+    red_hit: "assets_starglade/red_hit.png",
+  };
+  const ARENA_W = 195, ARENA_H = 346, ANIM_FW = 88, ANIM_FH = 64;
+  const IMGS = {};
+
+  // --- 5 HEROES (2 HP EACH, YEMİN GÜCÜ +1 WHEN OATH-TRIGGERED!) ---
+  const HERO_IDS = ["W", "R", "H", "B", "P"];
+  const HEROES = {
+    W: { id: "W", ord: "①", name: "Muhafız", short: "MUH", ico: "🛡", hp: 2, speed: 0, desc: "① İlk ateşlenir: koridoruna kalkan açar (✓ bloklar · × kırılır/boş) · Yeminli: +1 yansıtır" },
+    R: { id: "R", ord: "②", name: "Okçu",    short: "OKÇ", ico: "➹", hp: 2, speed: 1, desc: "② Koridorunda 1 ok (× kalkandan seker/boş!) · Yeminli: 2 HASAR!" },
+    H: { id: "H", ord: "③", name: "Kancacı", short: "KAN", ico: "🪝", hp: 2, speed: 2, desc: "③ Komşu koridordan düşmanı kendi koridoruna çeker · Yeminli: +1 hasar!" },
+    B: { id: "B", ord: "④", name: "Koçbaşı", short: "KOÇ", ico: "🐏", hp: 2, speed: 3, desc: "④ Kalkan kırar + 1 hasar + geriye iter (arkada dost varsa +1 DOMİNO!) · Yeminli: 2 hasar" },
+    P: { id: "P", ord: "⑤", name: "Bombacı", short: "BOM", ico: "💣", hp: 2, speed: 4, desc: "⑤ Rakip Ön Sıraya 3 koridor patlama (1 hasar) · Yeminli: merkez 2 HASAR!" },
+  };
+  const LANE_NAMES = ["SOL", "ORTA", "SAĞ"];
+  const LANE_SHORT = ["SL", "OR", "SĞ"];
+  function laneOf(slot) { return slot % 3; }
+  function rowOf(slot) { return slot < 3 ? 0 : 1; }
+  function slotOf(lane, row) { return lane + (row === 0 ? 0 : 3); }
+
+  // --- 24 HAND-CRAFTED & DIVERSE GHOST ARMIES (NO SINGLE UNBEATABLE COMBO!) ---
+  const GHOST_ARMIES = [
+    { name: "Demir Duvar", tag: "Kalkan + Kanca + Bomba",
+      army: [{ unit: "W", slot: 0 }, { unit: "H", slot: 1 }, { unit: "P", slot: 4 }, { unit: "R", slot: 2 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 1, to: 2, on: "success" }] },
+    { name: "B-Planı Ustası", tag: "Seken Ok → Kanca → Bomba",
+      army: [{ unit: "R", slot: 3 }, { unit: "H", slot: 1 }, { unit: "P", slot: 4 }, { unit: "W", slot: 2 }],
+      oaths: [{ from: 0, to: 1, on: "fail" }, { from: 1, to: 2, on: "success" }] },
+    { name: "Domino Kırıcı", tag: "Kanca → Koçbaşı Çifte Ezme",
+      army: [{ unit: "H", slot: 1 }, { unit: "B", slot: 4 }, { unit: "R", slot: 0 }, { unit: "W", slot: 2 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 3, to: 2, on: "fail" }] },
+    { name: "Üçlü Barut", tag: "Koçbaşı Kalkan Kırar → Bombacı",
+      army: [{ unit: "B", slot: 1 }, { unit: "P", slot: 4 }, { unit: "W", slot: 0 }, { unit: "R", slot: 5 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 2, to: 3, on: "success" }] },
+    { name: "Hayalet Nişancı", tag: "Boş Koridor Tuzağı (×)",
+      army: [{ unit: "W", slot: 1 }, { unit: "R", slot: 4 }, { unit: "H", slot: 0 }, { unit: "B", slot: 2 }],
+      oaths: [{ from: 0, to: 1, on: "fail" }, { from: 2, to: 3, on: "success" }] },
+    { name: "Sağ Kanat Kıskacı", tag: "Sağdan Çek + Merkez Patlat",
+      army: [{ unit: "H", slot: 2 }, { unit: "P", slot: 5 }, { unit: "B", slot: 0 }, { unit: "W", slot: 1 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 3, to: 2, on: "fail" }] },
+    { name: "Çifte Yansıtma", tag: "Kalkan Kırılırsa Koçbaşı İntikamı",
+      army: [{ unit: "W", slot: 1 }, { unit: "B", slot: 0 }, { unit: "R", slot: 2 }, { unit: "P", slot: 3 }],
+      oaths: [{ from: 0, to: 1, on: "fail" }, { from: 2, to: 3, on: "fail" }] },
+    { name: "Sol Geçit Fırtınası", tag: "Sol Baskı + Orta Keskin Nişan",
+      army: [{ unit: "B", slot: 0 }, { unit: "R", slot: 3 }, { unit: "H", slot: 1 }, { unit: "P", slot: 4 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 2, to: 3, on: "success" }] },
+    { name: "Kalkan Boşluğu", tag: "Kalkanlı Merkez + Kanat Nişancısı",
+      army: [{ unit: "W", slot: 1 }, { unit: "R", slot: 0 }, { unit: "B", slot: 2 }, { unit: "H", slot: 4 }],
+      oaths: [{ from: 0, to: 3, on: "success" }, { from: 1, to: 2, on: "fail" }] },
+    { name: "Sürpriz Patlama", tag: "Iskalayan Koçbaşı → Bombacı",
+      army: [{ unit: "B", slot: 2 }, { unit: "P", slot: 1 }, { unit: "W", slot: 0 }, { unit: "R", slot: 3 }],
+      oaths: [{ from: 0, to: 1, on: "fail" }, { from: 2, to: 3, on: "success" }] },
+    { name: "İkiz Tuzak", tag: "İki Ayrı B-Planı (× / ×)",
+      army: [{ unit: "R", slot: 0 }, { unit: "B", slot: 1 }, { unit: "H", slot: 2 }, { unit: "P", slot: 4 }],
+      oaths: [{ from: 0, to: 3, on: "fail" }, { from: 2, to: 1, on: "fail" }] },
+    { name: "Arka Hat Avcısı", tag: "Ön Sırada 3 Kahraman + Yeminli Okçu",
+      army: [{ unit: "W", slot: 0 }, { unit: "H", slot: 1 }, { unit: "B", slot: 2 }, { unit: "R", slot: 4 }],
+      oaths: [{ from: 1, to: 3, on: "success" }, { from: 0, to: 2, on: "success" }] },
+    { name: "Vadi Kapanı", tag: "Kanca Boşa Çıkarsa Bombacı",
+      army: [{ unit: "H", slot: 0 }, { unit: "P", slot: 3 }, { unit: "W", slot: 2 }, { unit: "B", slot: 1 }],
+      oaths: [{ from: 0, to: 1, on: "fail" }, { from: 2, to: 3, on: "success" }] },
+    { name: "Merkez Süpürücü", tag: "Orta Koridor Domino Yüklemesi",
+      army: [{ unit: "B", slot: 1 }, { unit: "H", slot: 4 }, { unit: "P", slot: 0 }, { unit: "R", slot: 2 }],
+      oaths: [{ from: 2, to: 0, on: "success" }, { from: 3, to: 1, on: "fail" }] },
+    { name: "Kırılmaz Hat", tag: "Yeminli Muhafız + Yansıtma Kalkanı",
+      army: [{ unit: "R", slot: 1 }, { unit: "W", slot: 0 }, { unit: "H", slot: 2 }, { unit: "P", slot: 5 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 2, to: 3, on: "success" }] },
+    { name: "Kanat Yankısı", tag: "Sol-Sağ Çapraz Çekme",
+      army: [{ unit: "H", slot: 0 }, { unit: "B", slot: 3 }, { unit: "W", slot: 2 }, { unit: "R", slot: 5 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 2, to: 3, on: "fail" }] },
+    { name: "Barut Yağmuru", tag: "İlk Vuruşta Bomba + Yeminli Okçu",
+      army: [{ unit: "P", slot: 1 }, { unit: "R", slot: 0 }, { unit: "B", slot: 2 }, { unit: "W", slot: 4 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 0, to: 2, on: "fail" }] },
+    { name: "Ters Köşe", tag: "Tam Arka Sıra Pusu",
+      army: [{ unit: "W", slot: 3 }, { unit: "R", slot: 4 }, { unit: "P", slot: 5 }, { unit: "H", slot: 1 }],
+      oaths: [{ from: 3, to: 2, on: "success" }, { from: 0, to: 1, on: "fail" }] },
+    { name: "Koçbaşı Duvarı", tag: "Kalkan Kırıp Arkayı Vurma",
+      army: [{ unit: "B", slot: 0 }, { unit: "P", slot: 1 }, { unit: "H", slot: 5 }, { unit: "R", slot: 2 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 3, to: 2, on: "fail" }] },
+    { name: "Kıvılcım Zinciri", tag: "3 Halkalı Tam Zincir",
+      army: [{ unit: "R", slot: 2 }, { unit: "H", slot: 1 }, { unit: "B", slot: 4 }, { unit: "W", slot: 0 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 1, to: 2, on: "success" }] },
+    { name: "Çelik Pusu", tag: "Sağ Kalkan + Sol Yıkım",
+      army: [{ unit: "W", slot: 2 }, { unit: "P", slot: 0 }, { unit: "B", slot: 3 }, { unit: "H", slot: 4 }],
+      oaths: [{ from: 0, to: 3, on: "success" }, { from: 1, to: 2, on: "fail" }] },
+    { name: "Boşluk Avcısı", tag: "Ön Sıra Boşsa Kanca",
+      army: [{ unit: "P", slot: 4 }, { unit: "H", slot: 1 }, { unit: "R", slot: 2 }, { unit: "W", slot: 0 }],
+      oaths: [{ from: 0, to: 1, on: "fail" }, { from: 2, to: 3, on: "success" }] },
+    { name: "Son Kale", tag: "Merkez Kalkan + İkili Karşı Saldırı",
+      army: [{ unit: "W", slot: 1 }, { unit: "R", slot: 3 }, { unit: "P", slot: 5 }, { unit: "B", slot: 0 }],
+      oaths: [{ from: 0, to: 1, on: "success" }, { from: 0, to: 2, on: "fail" }] },
+    { name: "Kaos Mimarı", tag: "Kanca + Domino + Bomba",
+      army: [{ unit: "H", slot: 1 }, { unit: "B", slot: 0 }, { unit: "P", slot: 4 }, { unit: "R", slot: 5 }],
+      oaths: [{ from: 0, to: 2, on: "success" }, { from: 1, to: 3, on: "fail" }] },
+  ];
+
+  // --- WEB AUDIO SYNTH ---
+  const SFX = {
+    ctx: null, muted: false,
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      return this.ctx;
+    },
+    click() {
+      const c = this.ensure(); if (!c) return;
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(610, t);
+      g.gain.setValueAtTime(0.055, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.05);
+    },
+    oathFire(isSuccess) {
+      const c = this.ensure(); if (!c) return;
+      const t = c.currentTime;
+      const notes = isSuccess ? [523, 659, 880] : [440, 349, 622];
+      notes.forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(f, t + i * 0.045);
+        g.gain.setValueAtTime(0.12, t + i * 0.045); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.16);
+        o.connect(g).connect(c.destination); o.start(t + i * 0.045); o.stop(t + i * 0.045 + 0.18);
+      });
+    },
+    hit() {
+      const c = this.ensure(); if (!c) return;
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(360, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.14);
+      g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.17);
+    },
+    block() {
+      const c = this.ensure(); if (!c) return;
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(840, t); o.frequency.exponentialRampToValueAtTime(420, t + 0.12);
+      g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.14);
+    },
+    boom() {
+      const c = this.ensure(); if (!c) return;
+      const t = c.currentTime;
+      [150, 92, 54].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sawtooth"; o.frequency.setValueAtTime(f, t + i * 0.02);
+        o.frequency.exponentialRampToValueAtTime(30, t + 0.28);
+        g.gain.setValueAtTime(0.15, t + i * 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+        o.connect(g).connect(c.destination); o.start(t + i * 0.02); o.stop(t + 0.31);
+      });
+    },
+  };
+
+  // --- DETERMINISTIC OATHWIRE v2.0 ENGINE (100% MIRROR-FAIR, IDENTICAL TO PYTHON SUITE!) ---
+  function simulateClash(southCfg, northCfg) {
+    const units = [];
+    const oathOut = new Map();
+    const hasIncoming = new Set();
+
+    for (const [side, cfg] of [["south", southCfg], ["north", northCfg]]) {
+      const idMap = {};
+      cfg.army.forEach((item, i) => {
+        const uid = `${side[0]}${i}`;
+        idMap[i] = uid;
+        units.push({
+          id: uid, side, role: item.unit, slot: item.slot,
+          hp: 2, maxHp: 2, alive: true, acted: false,
+          shieldOpen: false, shieldReflect: false, shieldResolved: false,
+        });
+      });
+      (cfg.oaths || []).forEach((o) => {
+        const fid = idMap[o.from], tid = idMap[o.to];
+        if (!fid || !tid) return;
+        if (!oathOut.has(fid)) oathOut.set(fid, []);
+        oathOut.get(fid).push({ to: tid, on: o.on });
+        hasIncoming.add(tid);
+      });
+    }
+
+    const uById = new Map(units.map((u) => [u.id, u]));
+    const steps = []; // visual beat frames!
+    let triggeredOaths = 0;
+
+    const snapUnits = () => units.map((u) => ({
+      id: u.id, side: u.side, role: u.role, slot: u.slot,
+      hp: u.hp, alive: u.alive, shieldOpen: u.shieldOpen,
+    }));
+    const aliveInLane = (side, lane) => units
+      .filter((u) => u.alive && u.side === side && laneOf(u.slot) === lane)
+      .sort((a, b) => rowOf(a.slot) - rowOf(b.slot));
+    const shieldHolder = (side, lane) => units.find((u) => u.alive && u.side === side && laneOf(u.slot) === lane && u.shieldOpen) || null;
+    const unitAt = (side, slot) => units.find((u) => u.alive && u.side === side && u.slot === slot) || null;
+    const enemyOf = (s) => s === "south" ? "north" : "south";
+
+    const queueOaths = (u, outcome, nextWave, waveEvents) => {
+      const outs = oathOut.get(u.id) || [];
+      for (const o of outs) {
+        if (o.on === outcome) {
+          const tu = uById.get(o.to);
+          if (tu && tu.alive && !tu.acted && !nextWave.some((x) => x.uid === o.to)) {
+            nextWave.push({ uid: o.to, emp: true });
+            triggeredOaths++;
+            waveEvents.push({
+              kind: "oath", side: u.side, from: u.id, to: o.to, on: outcome,
+              text: `${u.side === "south" ? "◆" : "▬"} ${HEROES[u.role].name} (${outcome === "success" ? "✓" : "×"}) → ${HEROES[tu.role].name} ⚡ YEMİN!`,
+            });
+          }
+        }
+      }
+    };
+
+    let currentWave = units.filter((u) => !hasIncoming.has(u.id)).map((u) => ({ uid: u.id, emp: false }));
+    let waveNum = 0;
+
+    while (currentWave.length > 0 && waveNum < 10) {
+      waveNum++;
+      const nextWave = [];
+      const empMap = new Map(currentWave.map((x) => [x.uid, x.emp]));
+      const waveIds = currentWave.map((x) => x.uid);
+
+      for (const phaseRole of ["W", "R", "H", "B", "P"]) {
+        const actors = waveIds
+          .map((id) => uById.get(id))
+          .filter((u) => u && u.alive && !u.acted && u.role === phaseRole);
+        if (actors.length === 0) continue;
+
+        const phaseEvents = [];
+        if (phaseRole === "W") {
+          for (const u of actors) {
+            u.acted = true;
+            u.shieldOpen = true;
+            u.shieldReflect = !!empMap.get(u.id);
+            phaseEvents.push({
+              kind: "shield_up", actor: u.id, side: u.side, emp: u.shieldReflect,
+              text: `${u.side === "south" ? "◆" : "▬"} Muhafız ${LANE_NAMES[laneOf(u.slot)]} kalkanını açtı${u.shieldReflect ? " (⚡ Yansıtmalı!)" : ""}`,
+            });
+          }
+          steps.push({ wave: waveNum, role: "W", events: phaseEvents, after: snapUnits() });
+          continue;
+        }
+
+        const dmgAcc = new Map();
+        const addDmg = (id, d) => dmgAcc.set(id, (dmgAcc.get(id) || 0) + d);
+        const outcomes = new Map();
+        const shieldHits = new Map();
+        const pulls = [];
+        const pushes = [];
+
+        for (const u of actors) {
+          u.acted = true;
+          const emp = !!empMap.get(u.id);
+          const eside = enemyOf(u.side);
+          const ulane = laneOf(u.slot);
+          const sTag = u.side === "south" ? "◆" : "▬";
+
+          if (phaseRole === "R") {
+            const sh = shieldHolder(eside, ulane);
+            const targets = aliveInLane(eside, ulane);
+            if (targets.length === 0) {
+              outcomes.set(u.id, "fail");
+              phaseEvents.push({ kind: "miss", actorRole: "R", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Okçu ${LANE_NAMES[ulane]} boş koridora ıskaladı (×)` });
+            } else if (sh) {
+              outcomes.set(u.id, "fail");
+              shieldHits.set(sh.id, { how: "block", attackerId: u.id });
+              phaseEvents.push({ kind: "blocked", actorRole: "R", actor: u.id, target: sh.id, side: u.side, lane: ulane, text: `${sTag} Okçu'nun oku Muhafız kalkanından sekti! (×)` });
+            } else {
+              const t = targets[0];
+              const dmg = emp ? 2 : 1;
+              addDmg(t.id, dmg);
+              outcomes.set(u.id, "success");
+              phaseEvents.push({ kind: "hit", actorRole: "R", actor: u.id, target: t.id, side: u.side, dmg, emp, text: `${sTag} Okçu → ${HEROES[t.role].name}'e -${dmg} ok${emp ? " ⚡" : ""} (✓)` });
+            }
+          } else if (phaseRole === "H") {
+            const adj = [ulane - 1, ulane + 1].filter((l) => l >= 0 && l <= 2);
+            const cand = adj.map((al) => aliveInLane(eside, al)[0]).filter(Boolean);
+            cand.sort((a, b) => (rowOf(a.slot) - rowOf(b.slot)) || (laneOf(a.slot) - laneOf(b.slot)));
+            const dest = !unitAt(eside, slotOf(ulane, 0)) ? slotOf(ulane, 0) : (!unitAt(eside, slotOf(ulane, 1)) ? slotOf(ulane, 1) : null);
+            if (cand.length > 0 && dest !== null) {
+              const t = cand[0];
+              pulls.push({ actor: u, target: t, dest });
+              if (emp) addDmg(t.id, 1);
+              outcomes.set(u.id, "success");
+              phaseEvents.push({ kind: "pull", actorRole: "H", actor: u.id, target: t.id, side: u.side, fromSlot: t.slot, dest, emp, text: `${sTag} Kancacı → ${HEROES[t.role].name}'i ${LANE_NAMES[ulane]} koridoruna çekti${emp ? " (-1 ⚡)" : ""}! (✓)` });
+            } else {
+              outcomes.set(u.id, "fail");
+              phaseEvents.push({ kind: "miss", actorRole: "H", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Kancacı boşa çıktı (×)` });
+            }
+          } else if (phaseRole === "B") {
+            const sh = shieldHolder(eside, ulane);
+            const targets = aliveInLane(eside, ulane);
+            if (targets.length === 0) {
+              outcomes.set(u.id, "fail");
+              phaseEvents.push({ kind: "miss", actorRole: "B", actor: u.id, side: u.side, lane: ulane, text: `${sTag} Koçbaşı boş koridordan boşa hücum etti (×)` });
+            } else {
+              if (sh) shieldHits.set(sh.id, { how: "break", attackerId: u.id });
+              const ft = targets[0];
+              const baseDmg = emp ? 2 : 1;
+              addDmg(ft.id, baseDmg);
+              if (rowOf(ft.slot) === 0) {
+                const bt = unitAt(eside, slotOf(ulane, 1));
+                if (bt) {
+                  addDmg(ft.id, 1); addDmg(bt.id, 1);
+                  pushes.push({ actor: u, target: ft, newSlot: ft.slot, domino: bt });
+                  phaseEvents.push({ kind: "domino", actorRole: "B", actor: u.id, target: ft.id, back: bt.id, side: u.side, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı DOMİNO! ${HEROES[ft.role].name} + ${HEROES[bt.role].name} ezildi! (✓)` });
+                } else {
+                  const ns = slotOf(ulane, 1);
+                  pushes.push({ actor: u, target: ft, newSlot: ns, domino: null });
+                  phaseEvents.push({ kind: "push", actorRole: "B", actor: u.id, target: ft.id, side: u.side, newSlot: ns, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı → ${HEROES[ft.role].name}'i arkaya itti (-${baseDmg}${emp ? " ⚡" : ""})${sh ? " + Kalkan Kırdı!" : ""} (✓)` });
+                }
+              } else {
+                phaseEvents.push({ kind: "hit", actorRole: "B", actor: u.id, target: ft.id, side: u.side, dmg: baseDmg, emp, shieldBroken: !!sh, text: `${sTag} Koçbaşı → ${HEROES[ft.role].name}'e -${baseDmg}${emp ? " ⚡" : ""} (✓)` });
+              }
+              outcomes.set(u.id, "success");
+            }
+          } else if (phaseRole === "P") {
+            const blanes = [ulane - 1, ulane, ulane + 1].filter((l) => l >= 0 && l <= 2);
+            let hitAny = false;
+            const hitTargets = [];
+            for (const bl of blanes) {
+              const ft = unitAt(eside, slotOf(bl, 0));
+              const sh = shieldHolder(eside, bl);
+              if (sh) {
+                shieldHits.set(sh.id, { how: "block", attackerId: u.id });
+                phaseEvents.push({ kind: "blocked", actorRole: "P", actor: u.id, target: sh.id, side: u.side, lane: bl, text: `${sTag} Bombacı'nın ${LANE_NAMES[bl]} patlamasını Muhafız blokladı!` });
+              } else if (ft) {
+                const dmg = (emp && bl === ulane) ? 2 : 1;
+                addDmg(ft.id, dmg);
+                hitAny = true;
+                hitTargets.push(ft.id);
+              }
+            }
+            outcomes.set(u.id, hitAny ? "success" : "fail");
+            if (hitAny) {
+              phaseEvents.push({ kind: "boom", actorRole: "P", actor: u.id, targets: hitTargets, side: u.side, lane: ulane, blanes, emp, text: `${sTag} Bombacı ${hitTargets.length} ön sıra hedefini patlattı${emp ? " (⚡ Merkez -2!)" : ""}! (✓)` });
+            } else {
+              phaseEvents.push({ kind: "miss", actorRole: "P", actor: u.id, side: u.side, lane: ulane, blanes, text: `${sTag} Bombacı ön sırada hedef bulamadı (×)` });
+            }
+          }
+        }
+
+        // Apply simultaneous displacement & damage
+        for (const p of pulls) {
+          if (p.target.alive && !unitAt(p.target.side, p.dest)) p.target.slot = p.dest;
+        }
+        for (const p of pushes) {
+          if (p.target.alive && !p.domino && !unitAt(p.target.side, p.newSlot)) p.target.slot = p.newSlot;
+        }
+        for (const [wid, info] of shieldHits.entries()) {
+          const wu = uById.get(wid);
+          if (info.how === "block" && wu && wu.shieldReflect) {
+            addDmg(info.attackerId, 1);
+            phaseEvents.push({ kind: "reflect", actor: wid, target: info.attackerId, side: wu.side, text: `⚡ Yeminli Muhafız kalkanı 1 hasar yansıttı!` });
+          }
+        }
+        for (const [tid, d] of dmgAcc.entries()) {
+          const tu = uById.get(tid);
+          if (!tu) continue;
+          tu.hp = Math.max(0, tu.hp - d);
+          if (tu.hp === 0 && tu.alive) {
+            tu.alive = false; tu.shieldOpen = false;
+            phaseEvents.push({ kind: "ko", target: tid, side: tu.side, text: `💥 ${tu.side === "south" ? "◆" : "▬"} ${HEROES[tu.role].name} düştü!` });
+          }
+        }
+
+        // Queue Oaths for resolved Wardens & phase actors
+        const oathEvents = [];
+        for (const [wid, info] of shieldHits.entries()) {
+          const wu = uById.get(wid);
+          if (wu && wu.shieldOpen && !wu.shieldResolved) {
+            wu.shieldOpen = false; wu.shieldResolved = true;
+            queueOaths(wu, info.how === "block" ? "success" : "fail", nextWave, oathEvents);
+          }
+        }
+        for (const [uid, out] of outcomes.entries()) {
+          queueOaths(uById.get(uid), out, nextWave, oathEvents);
+        }
+
+        steps.push({ wave: waveNum, role: phaseRole, events: phaseEvents, after: snapUnits() });
+        if (oathEvents.length > 0) {
+          steps.push({ wave: waveNum, role: "OATH", events: oathEvents, after: snapUnits() });
+        }
+      }
+
+      // Codex's rule: if wave ends with still-unhit open Warden shields, drop them & trigger FAIL oaths!
+      if (nextWave.length === 0) {
+        const unhitEvents = [];
+        for (const u of units) {
+          if (u.alive && u.shieldOpen && !u.shieldResolved) {
+            u.shieldOpen = false; u.shieldResolved = true;
+            unhitEvents.push({ kind: "shield_unhit", actor: u.id, side: u.side, text: `${u.side === "south" ? "◆" : "▬"} Muhafız koridoruna kimse vurmadı → × B-Planı!` });
+            queueOaths(u, "fail", nextWave, unhitEvents);
+          }
+        }
+        if (unhitEvents.length > 0) {
+          steps.push({ wave: waveNum, role: "OATH", events: unhitEvents, after: snapUnits() });
+        }
+      }
+      currentWave = nextWave;
+    }
+
+    const sa = units.filter((u) => u.alive && u.side === "south");
+    const na = units.filter((u) => u.alive && u.side === "north");
+    const sHp = sa.reduce((s, u) => s + u.hp, 0);
+    const nHp = na.reduce((s, u) => s + u.hp, 0);
+    let winner = "draw";
+    if (sa.length !== na.length) winner = sa.length > na.length ? "south" : "north";
+    else if (sHp !== nHp) winner = sHp > nHp ? "south" : "north";
+
+    return { winner, sAlive: sa.length, nAlive: na.length, sHp, nHp, triggeredOaths, steps };
+  }
+
+  // --- URL SHARE ENCODING ("BEAT MY ARMY" ZERO-SERVER CHALLENGE LINK!) ---
+  function encodeArmyToHash(cfg, name = "Oyuncu Ordusu") {
+    const compact = {
+      n: name.slice(0, 18),
+      a: cfg.army.map((x) => `${x.unit}${x.slot}`),
+      o: cfg.oaths.map((x) => `${x.from}${x.to}${x.on === "success" ? "S" : "F"}`),
+    };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(compact)))).replace(/=+$/, "");
+  }
+  function decodeArmyFromHash(hashStr) {
+    try {
+      const m = hashStr.match(/army=([A-Za-z0-9+/=_-]+)/);
+      if (!m) return null;
+      const obj = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      if (!Array.isArray(obj.a) || obj.a.length !== 4) return null;
+      const army = obj.a.map((s) => ({ unit: s[0], slot: Number(s[1]) }));
+      const oaths = (obj.o || []).slice(0, 2).map((s) => ({
+        from: Number(s[0]), to: Number(s[1]), on: s[2] === "S" ? "success" : "fail",
+      }));
+      return { name: obj.n || "Arkadaş Ordusu", tag: "Meydan Okuma Linki", army, oaths };
+    } catch (_) { return null; }
+  }
+
+  // --- DOM REFS ---
+  const appEl = document.getElementById("app");
+  const stageWrap = document.getElementById("stageWrap");
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const arenaDotsEl = document.getElementById("arenaDots");
+  const fpsBadge = document.getElementById("fpsBadge");
+  const btnSpeed = document.getElementById("btnSpeed");
+  const btnTut = document.getElementById("btnTut");
+  const btnGray = document.getElementById("btnGray");
+  const btnMute = document.getElementById("btnMute");
+  const btnRules = document.getElementById("btnRules");
+  const oppNameEl = document.getElementById("oppName");
+  const oppHintEl = document.getElementById("oppHint");
+  const turnStepEls = Array.from(document.querySelectorAll("#turnBar .turn-step"));
+  const bannerEl = document.getElementById("banner");
+  const tutBar = document.getElementById("tutBar");
+  const tutTitle = document.getElementById("tutTitle");
+  const tutDesc = document.getElementById("tutDesc");
+  const btnTutClose = document.getElementById("btnTutClose");
+  const infoTitle = document.getElementById("infoTitle");
+  const infoBadge = document.getElementById("infoBadge");
+  const infoSub = document.getElementById("infoSub");
+  const benchRow = document.getElementById("benchRow");
+  const oathSlotsEl = document.getElementById("oathSlots");
+  const btnWire = document.getElementById("btnWire");
+  const btnFight = document.getElementById("btnFight");
+  const modalRules = document.getElementById("modalRules");
+  const modalResult = document.getElementById("modalResult");
+  const toastEl = document.getElementById("toast");
+
+  const waterBuf = document.createElement("canvas");
+  waterBuf.width = ARENA_W; waterBuf.height = ARENA_H;
+  const waterCtx = waterBuf.getContext("2d");
+  let waterPixels = [];
+
+  const view = {
+    w: 390, h: 580, dpr: 1,
+    drawX: 0, drawY: 0, drawW: 390, drawH: 580,
+    cellW: 98, cellH: 82, gridX: 48, gridY: 36, midGap: 24,
+  };
+
+  // --- STATE ---
+  const state = {
+    phase: "prep", // "prep" | "battle" | "result"
+    wireMode: false,
+    wireFromIdx: null, // index in playerArmy (0..3)
+    selectedHeroRole: null, // "W"|"R"|"H"|"B"|"P" when placing/swapping
+    speedMult: 1,
+    arenaIdx: 0, // 0..2
+    arenaResults: [null, null, null], // "win"|"loss"|"draw"|null
+    arenaOpps: [],
+    currentOpp: null,
+    revealOppOaths: false,
+    // Player army: 4 deployed heroes + up to 2 Oaths
+    playerArmy: [
+      { unit: "R", slot: 3 },
+      { unit: "H", slot: 1 },
+      { unit: "P", slot: 4 },
+      { unit: "W", slot: 2 },
+    ],
+    playerOaths: [
+      { from: 0, to: 1, on: "fail" },
+      { from: 1, to: 2, on: "success" },
+    ],
+    // Battle playback state
+    battleResult: null,
+    battleStepIdx: -1,
+    battleTimer: 0,
+    activePhaseRole: null,
+    activeActorIds: new Set(),
+    displayUnits: [], // { id, side, role, slot, hp, alive, shieldOpen, ax, ay, anim, animT }
+    fx: [],
+    tutorialStep: 0, // 0 = off, 1..2 = guided 45s tutorial
+  };
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1900);
+  }
+  function showBanner(msg) {
+    bannerEl.textContent = msg;
+    bannerEl.classList.add("show");
+    clearTimeout(showBanner._t);
+    showBanner._t = setTimeout(() => bannerEl.classList.remove("show"), 1600);
+  }
+
+  // --- SLOT SCREEN COORDINATES (3 LANES x 2 ROWS PER SIDE) ---
+  function slotCenter(side, slot) {
+    const lane = laneOf(slot);
+    const row = rowOf(slot); // 0=Front, 1=Back
+    const px = Math.round(view.gridX + (lane + 0.5) * view.cellW);
+    let py;
+    if (side === "north") {
+      // North Back (row 1) at top, North Front (row 0) closer to center
+      const rIdx = row === 1 ? 0 : 1;
+      py = Math.round(view.gridY + (rIdx + 0.5) * view.cellH);
+    } else {
+      // South Front (row 0) just below midline, South Back (row 1) at bottom
+      const rIdx = row === 0 ? 0 : 1;
+      py = Math.round(view.gridY + 2 * view.cellH + view.midGap + (rIdx + 0.5) * view.cellH);
+    }
+    return { px, py };
+  }
+
+  function syncPrepDisplayUnits() {
+    const out = [];
+    const opp = state.currentOpp;
+    if (opp) {
+      opp.army.forEach((item, i) => {
+        const pt = slotCenter("north", item.slot);
+        out.push({
+          id: `n${i}`, side: "north", role: item.unit, slot: item.slot,
+          hp: 2, alive: true, shieldOpen: false,
+          ax: pt.px, ay: pt.py, anim: "idle", animT: i * 0.25,
+        });
+      });
+    }
+    state.playerArmy.forEach((item, i) => {
+      const pt = slotCenter("south", item.slot);
+      out.push({
+        id: `s${i}`, side: "south", role: item.unit, slot: item.slot,
+        hp: 2, alive: true, shieldOpen: false,
+        ax: pt.px, ay: pt.py, anim: "idle", animT: i * 0.3,
+      });
+    });
+    state.displayUnits = out;
+  }
+
+  // --- OATH GRAPH VALIDATION (MAX 2, NO CYCLES, MAX 1 INCOMING PER HERO!) ---
+  function wouldCreateCycle(oaths, fromIdx, toIdx) {
+    if (fromIdx === toIdx) return true;
+    const adj = new Map();
+    for (const o of oaths) {
+      if (!adj.has(o.from)) adj.set(o.from, []);
+      adj.get(o.from).push(o.to);
+    }
+    if (!adj.has(fromIdx)) adj.set(fromIdx, []);
+    adj.get(fromIdx).push(toIdx);
+    const vis = new Set([toIdx]);
+    const q = [toIdx];
+    while (q.length > 0) {
+      const cur = q.shift();
+      for (const nxt of (adj.get(cur) || [])) {
+        if (nxt === fromIdx) return true;
+        if (!vis.has(nxt)) { vis.add(nxt); q.push(nxt); }
+      }
+    }
+    return false;
+  }
+
+  function tryAddOath(fromIdx, toIdx) {
+    if (fromIdx === toIdx) { showToast("Bir kahraman kendine yemin edemez"); return; }
+    if (state.playerOaths.length >= 2) { showToast("En fazla 2 Yemin! Değiştirmek için alttaki yemine dokun"); return; }
+    if (state.playerOaths.some((o) => o.to === toIdx)) { showToast("Bir kahramana en fazla 1 yemin bağlanır"); return; }
+    if (wouldCreateCycle(state.playerOaths, fromIdx, toIdx)) { showToast("Sonsuz döngü kurulamaz"); return; }
+    // Smart default condition: Ranger/Warden default to 'fail' if player already has a success oath or Ranger facing Warden!
+    const fromRole = state.playerArmy[fromIdx].unit;
+    const defaultOn = (fromRole === "R" && state.currentOpp?.army.some((x) => x.unit === "W" && laneOf(x.slot) === laneOf(state.playerArmy[fromIdx].slot))) ? "fail" : "success";
+    state.playerOaths.push({ from: fromIdx, to: toIdx, on: defaultOn });
+    SFX.oathFire(defaultOn === "success");
+    const fn = HEROES[fromRole].name, tn = HEROES[state.playerArmy[toIdx].unit].name;
+    showToast(`Yemin kuruldu: ${fn} (${defaultOn === "success" ? "✓" : "×"}) → ${tn}`);
+    state.wireFromIdx = null;
+    if (state.playerOaths.length >= 2) state.wireMode = false;
+    updateUI();
+  }
+
+  // --- INTERACTIVE 2-STEP TUTORIAL ("MY PLAN FAILED. EXACTLY AS PLANNED!") ---
+  function startTutorial(step = 1) {
+    state.tutorialStep = step;
+    state.phase = "prep";
+    state.wireMode = true;
+    state.wireFromIdx = null;
+    state.selectedHeroRole = null;
+    state.revealOppOaths = false;
+    modalResult.classList.remove("open");
+
+    if (step === 1) {
+      state.currentOpp = {
+        name: "Eğitim: Kalkanlı Duvar", tag: "Sol kalkanı kırmak için B-Planı kur!",
+        army: [{ unit: "W", slot: 0 }, { unit: "R", slot: 2 }, { unit: "P", slot: 5 }, { unit: "B", slot: 3 }],
+        oaths: [],
+      };
+      state.playerArmy = [
+        { unit: "R", slot: 3 }, // Sol-Arka: düşman Muhafız'a vurup SEKECEK!
+        { unit: "H", slot: 1 }, // Orta-Ön: sağdaki Okçuyu ortaya çeker
+        { unit: "P", slot: 4 }, // Orta-Arka: tüm ön sırayı patlatır!
+        { unit: "W", slot: 2 },
+      ];
+      state.playerOaths = [{ from: 1, to: 2, on: "success" }]; // Kancacı -> Bombacı hazır; oyuncu Okçu × -> Kancacı bağlasın!
+      tutTitle.textContent = "ÖĞRETİCİ 1/2 · HESAPLANMIŞ BAŞARISIZLIK (×)";
+      tutDesc.textContent = "Sol Okçun düşman Muhafız'dan sekecek! Okçu'ya, sonra Kancacı'ya dokunup B-Planı (×) bağla ve ÇARPIŞTIR!";
+    } else {
+      state.currentOpp = {
+        name: "Eğitim: Merkez Sürüsü", tag: "Kanca + Koçbaşı Domino Ezmesi!",
+        army: [{ unit: "W", slot: 1 }, { unit: "P", slot: 4 }, { unit: "R", slot: 0 }, { unit: "H", slot: 2 }],
+        oaths: [{ from: 0, to: 1, on: "success" }],
+      };
+      state.playerArmy = [
+        { unit: "H", slot: 0 }, // Sol-Ön
+        { unit: "B", slot: 1 }, // Orta-Ön: Kalkan kır + Domino!
+        { unit: "P", slot: 4 }, // Orta-Arka
+        { unit: "R", slot: 2 },
+      ];
+      state.playerOaths = [{ from: 1, to: 2, on: "success" }];
+      tutTitle.textContent = "ÖĞRETİCİ 2/2 · KALKAN KIR + YEMİN GÜCÜ";
+      tutDesc.textContent = "Koçbaşı (Orta) düşman kalkanını parçalayıp arkayı ezer! 2. yemini bağla ve ÇARPIŞTIR'a bas!";
+    }
+
+    tutBar.classList.add("open");
+    syncPrepDisplayUnits();
+    updateUI();
+  }
+
+  // --- ARENA SETUP ---
+  function startNewArena(challengeOpp = null) {
+    state.tutorialStep = 0;
+    tutBar.classList.remove("open");
+    state.phase = "prep";
+    state.wireMode = false;
+    state.wireFromIdx = null;
+    state.selectedHeroRole = null;
+    state.revealOppOaths = false;
+    state.arenaIdx = 0;
+    state.arenaResults = [null, null, null];
+
+    // Pick 3 distinct Ghost Armies (if URL challenge link, opponent #1 is the friend's army!)
+    const pool = [...GHOST_ARMIES].sort(() => Math.random() - 0.5);
+    state.arenaOpps = challengeOpp ? [challengeOpp, pool[0], pool[1]] : [pool[0], pool[1], pool[2]];
+    state.currentOpp = state.arenaOpps[0];
+    modalResult.classList.remove("open");
+    syncPrepDisplayUnits();
+    showBanner(challengeOpp ? `🔗 MEYDAN OKUMA: ${challengeOpp.name}` : `ARENA 1/3 · ${state.currentOpp.name}`);
+    updateUI();
+  }
+
+  function loadArenaMatch(idx) {
+    state.arenaIdx = idx;
+    state.phase = "prep";
+    state.wireMode = false;
+    state.wireFromIdx = null;
+    state.selectedHeroRole = null;
+    state.revealOppOaths = false;
+    state.currentOpp = state.arenaOpps[idx];
+    modalResult.classList.remove("open");
+    syncPrepDisplayUnits();
+    showBanner(`ARENA ${idx + 1}/3 · ${state.currentOpp.name}`);
+    updateUI();
+  }
+
+  // --- START BATTLE PLAYBACK ---
+  function startBattle() {
+    if (state.phase !== "prep") return;
+    if (state.playerArmy.length !== 4) { showToast("Önce 4 kahramanı sahaya diz"); return; }
+    SFX.ensure();
+    SFX.click();
+    state.phase = "battle";
+    state.wireMode = false;
+    state.wireFromIdx = null;
+    state.selectedHeroRole = null;
+    state.revealOppOaths = true;
+    state.fx = [];
+    modalResult.classList.remove("open");
+
+    const playerCfg = { army: state.playerArmy, oaths: state.playerOaths };
+    state.battleResult = simulateClash(playerCfg, state.currentOpp);
+    state.battleStepIdx = -1;
+    state.battleTimer = 0.25;
+    state.activePhaseRole = null;
+    state.activeActorIds = new Set();
+    tutBar.classList.remove("open");
+    syncPrepDisplayUnits();
+    showBanner("⚔ ÇARPIŞMA BAŞLADI!");
+    updateUI();
+  }
+
+  function replayBattle() {
+    if (!state.battleResult) return;
+    modalResult.classList.remove("open");
+    state.phase = "battle";
+    state.battleStepIdx = -1;
+    state.battleTimer = 0.25;
+    state.activePhaseRole = null;
+    state.activeActorIds = new Set();
+    state.fx = [];
+    syncPrepDisplayUnits();
+    updateUI();
+  }
+
+  function advanceBattleStep() {
+    const res = state.battleResult;
+    if (!res) return;
+    state.battleStepIdx++;
+    if (state.battleStepIdx >= res.steps.length) {
+      finishBattlePlayback();
+      return;
+    }
+
+    const st = res.steps[state.battleStepIdx];
+    const duMap = new Map(state.displayUnits.map((u) => [u.id, u]));
+    const spMult = state.speedMult;
+    const fxScale = 1 / spMult;
+
+    state.activePhaseRole = st.role;
+    state.activeActorIds = new Set();
+    for (const ev of st.events) {
+      if (ev.actor) state.activeActorIds.add(ev.actor);
+      if (ev.from) state.activeActorIds.add(ev.from);
+    }
+    updateTurnBar();
+
+    // Trigger distinct physical projectiles, chains, charges, arcs, shards & callouts!
+    for (const ev of st.events) {
+      if (ev.kind === "oath") {
+        SFX.oathFire(ev.on === "success");
+        const a = duMap.get(ev.from), b = duMap.get(ev.to);
+        if (a && b) {
+          state.fx.push({ kind: "oathArc", x1: a.ax, y1: a.ay, x2: b.ax, y2: b.ay, on: ev.on, t: 0, dur: 0.82 * fxScale });
+          state.fx.push({ kind: "ring", x: b.ax, y: b.ay, color: ev.on === "success" ? "#fde047" : "#38bdf8", t: 0, dur: 0.72 * fxScale });
+          state.fx.push({ kind: "float", x: b.ax, y: b.ay - 28, text: ev.on === "success" ? "✓ YEMİN +1⚡" : "× B-PLANI +1⚡", color: ev.on === "success" ? "#fde047" : "#7dd3fc", t: 0, dur: 1.05 * fxScale });
+          b.anim = "attack"; b.animT = 0;
+        }
+      } else if (ev.kind === "shield_up") {
+        SFX.block();
+        const a = duMap.get(ev.actor);
+        if (a) {
+          state.fx.push({ kind: "ring", x: a.ax, y: a.ay, color: "#7dd3fc", t: 0, dur: 0.62 * fxScale });
+          state.fx.push({ kind: "float", x: a.ax, y: a.ay - 26, text: ev.emp ? "🛡 YANSITMA!" : "🛡 KALKAN!", color: "#bae6fd", t: 0, dur: 0.95 * fxScale });
+        }
+      } else if (ev.kind === "shield_unhit") {
+        const a = duMap.get(ev.actor);
+        if (a) state.fx.push({ kind: "float", x: a.ax, y: a.ay - 24, text: "🛡× VURULMADI!", color: "#7dd3fc", t: 0, dur: 0.95 * fxScale });
+      } else if (ev.kind === "blocked") {
+        SFX.block();
+        const a = duMap.get(ev.actor), t = duMap.get(ev.target);
+        if (a && t) {
+          a.anim = "attack"; a.animT = 0;
+          if (ev.actorRole === "R") {
+            state.fx.push({ kind: "arrow", x1: a.ax, y1: a.ay - 10, x2: t.ax, y2: t.ay - 6, ricochet: true, emp: false, t: 0, dur: 0.78 * fxScale });
+            state.fx.push({ kind: "float", x: t.ax, y: t.ay - 28, text: "🛡× SEKTİ!", color: "#fde68a", t: 0, dur: 1.0 * fxScale });
+          } else {
+            state.fx.push({ kind: "bombArc", x1: a.ax, y1: a.ay - 12, x2: t.ax, y2: t.ay - 8, blocked: true, emp: false, t: 0, dur: 0.74 * fxScale });
+            state.fx.push({ kind: "float", x: t.ax, y: t.ay - 28, text: "🛡 BLOK!", color: "#fde68a", t: 0, dur: 1.0 * fxScale });
+          }
+          state.fx.push({ kind: "ring", x: t.ax, y: t.ay, color: "#e0f2fe", t: 0, dur: 0.55 * fxScale });
+        }
+      } else if (ev.kind === "reflect") {
+        SFX.block();
+        const a = duMap.get(ev.actor), t = duMap.get(ev.target);
+        if (a && t) {
+          state.fx.push({ kind: "arrow", x1: a.ax, y1: a.ay - 8, x2: t.ax, y2: t.ay - 8, ricochet: false, emp: true, t: 0, dur: 0.65 * fxScale });
+          state.fx.push({ kind: "float", x: t.ax, y: t.ay - 26, text: "⚡ YANSITTI -1!", color: "#fde047", t: 0, dur: 1.0 * fxScale });
+        }
+      } else if (ev.kind === "hit" || ev.kind === "push" || ev.kind === "domino") {
+        SFX.hit();
+        const a = duMap.get(ev.actor), t = duMap.get(ev.target);
+        if (a) { a.anim = "attack"; a.animT = 0; }
+        if (a && t) {
+          t.anim = "hit"; t.animT = 0;
+          if (ev.actorRole === "R") {
+            state.fx.push({ kind: "arrow", x1: a.ax, y1: a.ay - 10, x2: t.ax, y2: t.ay - 8, ricochet: false, emp: !!ev.emp, t: 0, dur: 0.68 * fxScale });
+          } else {
+            state.fx.push({ kind: "ramCharge", x1: a.ax, y1: a.ay, x2: t.ax, y2: t.ay, emp: !!ev.emp, domino: ev.kind === "domino", t: 0, dur: 0.74 * fxScale });
+            if (ev.shieldBroken) {
+              state.fx.push({ kind: "shieldBreak", x: t.ax, y: t.ay - 6, t: 0, dur: 0.68 * fxScale });
+              state.fx.push({ kind: "float", x: t.ax, y: t.ay - 42, text: "💥 KALKAN KIRILDI!", color: "#7dd3fc", t: 0, dur: 1.0 * fxScale });
+            }
+          }
+          if (ev.kind === "domino" && ev.back) {
+            const bt = duMap.get(ev.back);
+            if (bt) {
+              bt.anim = "hit"; bt.animT = 0;
+              state.fx.push({ kind: "ring", x: bt.ax, y: bt.ay, color: "#fb923c", t: 0, dur: 0.62 * fxScale });
+              state.fx.push({ kind: "float", x: bt.ax, y: bt.ay - 24, text: "💥 DOMİNO -1!", color: "#fdba74", t: 0, dur: 1.0 * fxScale });
+            }
+          }
+          const lbl = ev.kind === "domino" ? "💥 DOMİNO!" : (ev.kind === "push" ? `🐏 İTTİ -${ev.emp ? 2 : 1}` : (ev.emp ? `➹⚡ -${ev.dmg || 2}` : `-${ev.dmg || 1}`));
+          state.fx.push({ kind: "float", x: t.ax, y: t.ay - 26, text: lbl, color: ev.emp ? "#fde047" : "#fda4af", t: 0, dur: 1.02 * fxScale });
+        }
+      } else if (ev.kind === "pull") {
+        SFX.hit();
+        const a = duMap.get(ev.actor), t = duMap.get(ev.target);
+        if (a && t) {
+          a.anim = "attack"; a.animT = 0;
+          const destPt = slotCenter(t.side, ev.dest);
+          state.fx.push({ kind: "hookChain", x1: a.ax, y1: a.ay - 8, x2: t.ax, y2: t.ay - 8, dx: destPt.px, dy: destPt.py - 8, emp: !!ev.emp, t: 0, dur: 0.78 * fxScale });
+          state.fx.push({ kind: "float", x: destPt.px, y: destPt.py - 26, text: ev.emp ? "🪝 ÇEK -1⚡!" : "🪝 ÇEKİLDİ!", color: "#fdba74", t: 0, dur: 1.02 * fxScale });
+        }
+      } else if (ev.kind === "boom") {
+        SFX.boom();
+        const a = duMap.get(ev.actor);
+        if (a) {
+          a.anim = "attack"; a.animT = 0;
+          const eside = a.side === "south" ? "north" : "south";
+          const centerPt = slotCenter(eside, slotOf(ev.lane, 0));
+          const blastPts = (ev.blanes || [ev.lane]).map((bl) => ({
+            ...slotCenter(eside, slotOf(bl, 0)),
+            isCenter: bl === ev.lane,
+          }));
+          state.fx.push({ kind: "bombArc", x1: a.ax, y1: a.ay - 12, x2: centerPt.px, y2: centerPt.py - 6, blastPts, emp: !!ev.emp, t: 0, dur: 0.82 * fxScale });
+        }
+        for (const tid of (ev.targets || [])) {
+          const t = duMap.get(tid);
+          if (t) {
+            t.anim = "hit"; t.animT = 0;
+            state.fx.push({ kind: "float", x: t.ax, y: t.ay - 26, text: ev.emp ? "💣⚡ BOOM!" : "💣 -1", color: "#fde047", t: 0, dur: 1.02 * fxScale });
+          }
+        }
+      } else if (ev.kind === "ko") {
+        const t = duMap.get(ev.target);
+        if (t) {
+          t.anim = "hit"; t.animT = 0;
+          state.fx.push({ kind: "ring", x: t.ax, y: t.ay, color: "#f43f5e", t: 0, dur: 0.65 * fxScale });
+          state.fx.push({ kind: "float", x: t.ax, y: t.ay - 10, text: "💀 DÜŞTÜ!", color: "#fda4af", t: 0, dur: 0.95 * fxScale });
+        }
+      } else if (ev.kind === "miss") {
+        const a = duMap.get(ev.actor);
+        if (a) {
+          a.anim = "attack"; a.animT = 0;
+          const eside = a.side === "south" ? "north" : "south";
+          const farPt = slotCenter(eside, slotOf(ev.lane ?? laneOf(a.slot), 1));
+          if (ev.actorRole === "R") {
+            state.fx.push({ kind: "arrow", x1: a.ax, y1: a.ay - 10, x2: farPt.px, y2: farPt.py, ricochet: false, emp: false, miss: true, t: 0, dur: 0.62 * fxScale });
+          } else if (ev.actorRole === "B") {
+            const frontPt = slotCenter(eside, slotOf(ev.lane ?? laneOf(a.slot), 0));
+            state.fx.push({ kind: "ramCharge", x1: a.ax, y1: a.ay, x2: frontPt.px, y2: frontPt.py, emp: false, domino: false, t: 0, dur: 0.62 * fxScale });
+          } else if (ev.actorRole === "P") {
+            const frontPt = slotCenter(eside, slotOf(ev.lane ?? laneOf(a.slot), 0));
+            state.fx.push({ kind: "bombArc", x1: a.ax, y1: a.ay - 12, x2: frontPt.px, y2: frontPt.py - 6, blastPts: [{ ...frontPt, isCenter: true }], emp: false, t: 0, dur: 0.72 * fxScale });
+          }
+          state.fx.push({ kind: "float", x: a.ax, y: a.ay - 24, text: "× BOŞA!", color: "#94a3b8", t: 0, dur: 0.92 * fxScale });
+        }
+      }
+    }
+
+    // Apply snapshot positions & HP smoothly
+    for (const s of st.after) {
+      const du = duMap.get(s.id);
+      if (!du) continue;
+      du.slot = s.slot;
+      du.hp = s.hp;
+      du.alive = s.alive;
+      du.shieldOpen = s.shieldOpen;
+      const pt = slotCenter(du.side, du.slot);
+      du.targetX = pt.px; du.targetY = pt.py;
+    }
+
+    const firstTxt = st.events[0]?.text;
+    if (firstTxt) showBanner(firstTxt.slice(0, 44));
+    state.battleTimer = (st.role === "OATH" ? 0.88 : 0.92) / state.speedMult;
+  }
+
+  function updateTurnBar() {
+    for (const el of turnStepEls) {
+      el.classList.toggle("active", state.phase === "battle" && el.dataset.phase === state.activePhaseRole);
+    }
+  }
+
+  function finishBattlePlayback() {
+    state.phase = "result";
+    state.activePhaseRole = null;
+    state.activeActorIds = new Set();
+    updateTurnBar();
+    const res = state.battleResult;
+    if (state.tutorialStep > 0) {
+      if (state.tutorialStep === 1) {
+        showBanner("✓ HARİKA! ŞİMDİ 2. ADIM");
+        setTimeout(() => startTutorial(2), 900);
+      } else {
+        showBanner("🎓 ÖĞRETİCİ TAMAM! ARENA BAŞLADI");
+        setTimeout(() => startNewArena(), 950);
+      }
+      return;
+    }
+
+    state.arenaResults[state.arenaIdx] = res.winner === "south" ? "win" : (res.winner === "north" ? "loss" : "draw");
+    updateUI();
+
+    const title = res.winner === "south" ? "◆ ZAFER! MAKİNEN KAZANDI" : (res.winner === "north" ? "▬ YENİLDİN! KARŞI MAKİNE KUR" : "🤝 BERABERE!");
+    document.getElementById("resTitle").textContent = title;
+    const wins = state.arenaResults.filter((x) => x === "win").length;
+    document.getElementById("resArena").textContent = `ARENA ${state.arenaIdx + 1}/3 (${wins} Zafer)`;
+    document.getElementById("resScores").textContent = `◆ ${res.sAlive} taş (${res.sHp} Can) — ▬ ${res.nAlive} taş (${res.nHp} Can)`;
+    document.getElementById("resOaths").textContent = `${res.triggeredOaths} Yemin Tetiklendi`;
+
+    const oppOathText = (state.currentOpp.oaths || []).map((o) => {
+      const a = HEROES[state.currentOpp.army[o.from].unit].short;
+      const b = HEROES[state.currentOpp.army[o.to].unit].short;
+      return `${a}${o.on === "success" ? "✓" : "×"}→${b}`;
+    }).join(" · ") || "Yeminsiz";
+    document.getElementById("resOppOaths").textContent = oppOathText;
+
+    const logLines = [];
+    for (const st of res.steps) {
+      for (const ev of st.events) if (ev.text) logLines.push(`• ${ev.text}`);
+    }
+    document.getElementById("resLog").innerHTML = logLines.map((l) => `<div>${l}</div>`).join("");
+
+    const myOathsTxt = state.playerOaths.map((o) => {
+      const a = HEROES[state.playerArmy[o.from].unit].name;
+      const b = HEROES[state.playerArmy[o.to].unit].name;
+      return `${a} ${o.on === "success" ? "✓" : "×"}→ ${b}`;
+    }).join(" | ") || "Yeminsiz";
+    document.getElementById("resShareBox").textContent =
+      `⚡ OATHWIRE — BEAT MY ARMY\n` +
+      `${res.winner === "south" ? "🏆" : "⚔"} ${state.currentOpp.name} karşısında ${res.sAlive}-${res.nAlive}\n` +
+      `Yeminlerim: ${myOathsTxt}`;
+
+    const nextBtn = document.getElementById("btnNextOpp");
+    nextBtn.textContent = state.arenaIdx < 2 ? "SIRADAKİ RAKİP →" : "YENİ ARENA ↻";
+    modalResult.classList.add("open");
+  }
+
+  // --- UI RENDER ---
+  function updateUI() {
+    arenaDotsEl.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const d = document.createElement("div");
+      const st = state.arenaResults[i];
+      d.className = "arena-dot" + (st === "win" ? " win" : st === "loss" ? " loss" : (i === state.arenaIdx ? " cur" : ""));
+      arenaDotsEl.appendChild(d);
+    }
+
+    btnSpeed.textContent = `${state.speedMult}×`;
+    btnTut.classList.toggle("on", state.tutorialStep > 0);
+    btnWire.classList.toggle("on", state.wireMode);
+    btnFight.disabled = state.phase !== "prep" || state.playerArmy.length !== 4;
+    updateTurnBar();
+
+    if (state.currentOpp) {
+      oppNameEl.textContent = `▬ RAKİP: ${state.currentOpp.name}`;
+      oppHintEl.textContent = state.revealOppOaths
+        ? `${state.currentOpp.tag}`
+        : `${state.currentOpp.oaths.length} gizli yemin (?) · Karşı makine kur`;
+    }
+
+    // 5-hero bench chips
+    benchRow.innerHTML = "";
+    for (const r of HERO_IDS) {
+      const sp = HEROES[r];
+      const depIdx = state.playerArmy.findIndex((x) => x.unit === r);
+      const deployed = depIdx >= 0;
+      const chip = document.createElement("div");
+      chip.className = "hero-chip" +
+        (deployed ? " deployed" : "") +
+        (state.selectedHeroRole === r ? " selected" : "") +
+        (state.wireMode && state.wireFromIdx === depIdx && deployed ? " oath-src" : "");
+      chip.innerHTML = `
+        <span class="hero-ico">${sp.ico}</span>
+        <span class="hero-nm">${sp.ord} ${sp.short}</span>
+        <span class="hero-st">${deployed ? LANE_SHORT[laneOf(state.playerArmy[depIdx].slot)] + (rowOf(state.playerArmy[depIdx].slot) === 0 ? "-Ö" : "-A") : "YEDEK"}</span>
+      `;
+      chip.addEventListener("click", () => {
+        if (state.phase !== "prep") return;
+        SFX.ensure(); SFX.click();
+        if (state.wireMode) {
+          if (!deployed) { showToast("Yemin bağlamak için önce kahramanı sahaya koy"); return; }
+          if (state.wireFromIdx === null) { state.wireFromIdx = depIdx; }
+          else if (state.wireFromIdx === depIdx) { state.wireFromIdx = null; }
+          else { tryAddOath(state.wireFromIdx, depIdx); return; }
+          updateUI(); return;
+        }
+        state.selectedHeroRole = state.selectedHeroRole === r ? null : r;
+        updateUI();
+      });
+      benchRow.appendChild(chip);
+    }
+
+    // 2 Oath Slots (tap to toggle ✓ ↔ ×, tap × icon to remove)
+    oathSlotsEl.innerHTML = "";
+    for (let i = 0; i < 2; i++) {
+      const o = state.playerOaths[i];
+      const pill = document.createElement("div");
+      if (o) {
+        const a = HEROES[state.playerArmy[o.from].unit];
+        const b = HEROES[state.playerArmy[o.to].unit];
+        const isS = o.on === "success";
+        pill.className = "oath-pill " + (isS ? "active-succ" : "active-fail");
+        pill.textContent = `${a.ico}${isS ? "✓" : "×"}→${b.ico} ✕`;
+        pill.title = "Tıkla: ✓/× değiştir · Çift tıkla veya sağdan sil";
+        pill.addEventListener("click", (e) => {
+          if (state.phase !== "prep") return;
+          SFX.ensure(); SFX.click();
+          const rect = pill.getBoundingClientRect();
+          if (e.clientX - rect.left > rect.width - 22) {
+            state.playerOaths.splice(i, 1);
+            showToast("Yemin kaldırıldı");
+          } else {
+            o.on = o.on === "success" ? "fail" : "success";
+            SFX.oathFire(o.on === "success");
+            showToast(o.on === "success" ? `${a.name} BAŞARIRSA (✓) → ${b.name}` : `${a.name} BAŞARISIZSA (×) → ${b.name}`);
+          }
+          updateUI();
+        });
+      } else {
+        pill.className = "oath-pill";
+        pill.textContent = `+ YEMİN ${i + 1}`;
+        pill.addEventListener("click", () => {
+          if (state.phase !== "prep") return;
+          SFX.ensure(); SFX.click();
+          state.wireMode = true;
+          state.wireFromIdx = null;
+          state.selectedHeroRole = null;
+          showToast("Önce tetikleyici kahramana, sonra bağlanacak kahramana dokun");
+          updateUI();
+        });
+      }
+      oathSlotsEl.appendChild(pill);
+    }
+
+    // Info Card text (fixed 2-line height, zero jump!)
+    infoBadge.textContent = `${state.playerArmy.length}/4 · ${state.playerOaths.length}/2 YEMİN`;
+    if (state.phase === "battle") {
+      infoTitle.textContent = "⚔ Savaş Yeminleri Tetikleniyor...";
+      infoSub.textContent = "✓ Düz altın = Başarı Yemini · × Kesikli camgöbeği = Hesaplanmış Başarısızlık (B-Planı)";
+    } else if (state.wireMode) {
+      if (state.wireFromIdx !== null) {
+        const fn = HEROES[state.playerArmy[state.wireFromIdx].unit].name;
+        infoTitle.textContent = `🔗 ${fn} → Hangi kahramanı tetiklesin?`;
+        infoSub.textContent = "Bağlamak istediğin 2. kahramana dokun (Yeminli kahraman ⚡ +1 GÜÇ alır!)";
+      } else {
+        infoTitle.textContent = "🔗 YEMİN MODU — Tetikleyici kahramana dokun";
+        infoSub.textContent = "Önce olayı başlatacak kahramanı, sonra tepki verecek kahramanı seç (en fazla 2 yemin)";
+      }
+    } else if (state.selectedHeroRole) {
+      const sp = HEROES[state.selectedHeroRole];
+      infoTitle.textContent = `◆ ${sp.ico} ${sp.name} (${sp.hp} Can) — Yerleştirmek için bir yuvaya dokun`;
+      infoSub.textContent = sp.desc;
+    } else {
+      infoTitle.textContent = "Kahraman diz, 🔗 YEMİN bağla, çarpıştır!";
+      infoSub.textContent = "İpucu: Alttaki yemin kutusuna dokunarak ✓ (Başarı) ↔ × (B-Planı) anında çevirebilirsin!";
+    }
+  }
+
+  // --- RESIZE & WATER SHIMMER ---
+  function extractWaterMask() {
+    const tmp = document.createElement("canvas");
+    tmp.width = ARENA_W; tmp.height = ARENA_H;
+    const tctx = tmp.getContext("2d");
+    tctx.drawImage(IMGS.waterMask, 0, 0, ARENA_W, ARENA_H);
+    const data = tctx.getImageData(0, 0, ARENA_W, ARENA_H).data;
+    waterPixels = [];
+    for (let y = 0; y < ARENA_H; y++) {
+      for (let x = 0; x < ARENA_W; x++) {
+        const w = data[(y * ARENA_W + x) * 4] / 255;
+        if (w > 0.45) waterPixels.push({ x, y, w });
+      }
+    }
+  }
+
+  function resize() {
+    const r = stageWrap.getBoundingClientRect();
+    view.w = Math.max(240, Math.round(r.width));
+    view.h = Math.max(280, Math.round(r.height));
+    view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(view.w * view.dpr);
+    canvas.height = Math.round(view.h * view.dpr);
+
+    const imgAspect = ARENA_W / ARENA_H, stAspect = view.w / view.h;
+    if (stAspect > imgAspect) {
+      view.drawW = view.w; view.drawH = Math.round(view.w / imgAspect);
+      view.drawX = 0; view.drawY = Math.round((view.h - view.drawH) / 2);
+    } else {
+      view.drawH = view.h; view.drawW = Math.round(view.h * imgAspect);
+      view.drawX = Math.round((view.w - view.drawW) / 2); view.drawY = 0;
+    }
+
+    view.midGap = 30;
+    view.cellW = Math.min(106, Math.floor((view.w - 38) / 3));
+    view.cellH = Math.min(90, Math.floor((view.h - view.midGap - 52) / 4));
+    view.gridX = Math.round((view.w - view.cellW * 3) / 2);
+    view.gridY = Math.round((view.h - (view.cellH * 4 + view.midGap)) / 2) + 8;
+
+    for (const u of state.displayUnits) {
+      const pt = slotCenter(u.side, u.slot);
+      u.ax = pt.px; u.ay = pt.py;
+      u.targetX = pt.px; u.targetY = pt.py;
+    }
+  }
+
+  function renderWaterShimmer(tSec) {
+    waterCtx.clearRect(0, 0, ARENA_W, ARENA_H);
+    const imgData = waterCtx.createImageData(ARENA_W, ARENA_H);
+    const d = imgData.data;
+    for (let i = 0; i < waterPixels.length; i++) {
+      const p = waterPixels[i];
+      const u = p.x / ARENA_W, v = p.y / ARENA_H;
+      const w1 = Math.sin(v * 210 + tSec * 1.9 + Math.sin(u * 23 + v * 17) * 3.0);
+      const w2 = Math.sin(v * 138 - tSec * 1.35 + u * 19);
+      const wave = 0.5 * (w1 + w2);
+      if (wave > 0.58) {
+        const s = ((wave - 0.58) / 0.42) * p.w;
+        const idx = (p.y * ARENA_W + p.x) * 4;
+        d[idx] = Math.min(240, 34 * s);
+        d[idx + 1] = Math.min(240, 128 * s);
+        d[idx + 2] = Math.min(240, 148 * s);
+        d[idx + 3] = Math.min(180, Math.round(70 * s));
+      }
+    }
+    waterCtx.putImageData(imgData, 0, 0);
+  }
+
+  // --- DRAWING ---
+  function drawOathWire(x1, y1, x2, y2, on, bright = false) {
+    const isS = on === "success";
+    const sameCol = Math.abs(x1 - x2) < 8;
+    const mx = sameCol ? x1 + 36 : (x1 + x2) / 2 + (x1 < x2 ? -12 : 12);
+    const my = sameCol ? (y1 + y2) / 2 : (y1 + y2) / 2 - (Math.abs(y1 - y2) < 8 ? 26 : 12);
+    ctx.save();
+    ctx.strokeStyle = isS ? (bright ? "#fef08a" : "rgba(250,204,21,0.85)") : (bright ? "#bae6fd" : "rgba(56,189,248,0.88)");
+    ctx.lineWidth = bright ? 3.8 : 2.3;
+    ctx.lineCap = "round";
+    if (!isS) ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Midpoint condition badge (✓ or × — colorblind-proof!)
+    const bx = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
+    const by = 0.25 * y1 + 0.5 * my + 0.25 * y2;
+    ctx.fillStyle = isS ? "#422006" : "#082f49";
+    ctx.strokeStyle = isS ? "#fde047" : "#7dd3fc";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(bx, by, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isS ? "#fef08a" : "#e0f2fe";
+    ctx.font = "900 11px Inter, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(isS ? "✓" : "×", bx, by + 0.5);
+    ctx.restore();
+  }
+
+  let lastTs = 0, fpsFrames = 0, fpsAccum = 0, waterTick = 0;
+
+  function draw(ts) {
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+    const tSec = ts / 1000;
+
+    fpsFrames++; fpsAccum += dt;
+    if (fpsAccum >= 0.5) {
+      fpsBadge.textContent = `${Math.round(fpsFrames / fpsAccum)}`;
+      fpsFrames = 0; fpsAccum = 0;
+    }
+
+    if (state.phase === "battle") {
+      state.battleTimer -= dt;
+      if (state.battleTimer <= 0) advanceBattleStep();
+    }
+
+    for (const u of state.displayUnits) {
+      u.animT += dt;
+      if (u.targetX !== undefined) {
+        u.ax += (u.targetX - u.ax) * Math.min(1, dt * 8.5);
+        u.ay += (u.targetY - u.ay) * Math.min(1, dt * 8.5);
+      }
+      if ((u.anim === "attack" || u.anim === "hit") && u.animT > 0.45) {
+        u.anim = "idle"; u.animT = 0;
+      }
+    }
+    for (let i = state.fx.length - 1; i >= 0; i--) {
+      state.fx[i].t += dt;
+      if (state.fx[i].t >= state.fx[i].dur) state.fx.splice(i, 1);
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.scale(view.dpr, view.dpr);
+    ctx.imageSmoothingEnabled = false;
+
+    // 1. PURE 2B BÜYÜLÜ VADİ ARENA
+    if (IMGS.arena?.complete) {
+      ctx.drawImage(IMGS.arena, view.drawX, view.drawY, view.drawW, view.drawH);
+    }
+    if (waterPixels.length > 0) {
+      waterTick += dt;
+      if (waterTick >= 0.045) { waterTick = 0; renderWaterShimmer(tSec); }
+      ctx.drawImage(waterBuf, view.drawX, view.drawY, view.drawW, view.drawH);
+    }
+
+    // 2. 3-LANE x 2-ROW BATTLEFIELD SLOTS (NORTH & SOUTH)
+    const cw = view.cellW, ch = view.cellH;
+    // Midline divider + unobstructed bottom-edge lane labels (SOL / ORTA / SAĞ)
+    const midY = view.gridY + 2 * ch + view.midGap / 2;
+    const labelY = view.gridY + 4 * ch + view.midGap + 11;
+    ctx.save();
+    ctx.strokeStyle = "rgba(226,189,124,0.45)";
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(view.gridX, midY); ctx.lineTo(view.gridX + cw * 3, midY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = "800 8.5px Inter, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let l = 0; l < 3; l++) {
+      const lx = view.gridX + (l + 0.5) * cw;
+      ctx.fillStyle = "rgba(8,16,24,0.88)";
+      ctx.beginPath(); ctx.roundRect(lx - 22, labelY - 7, 44, 14, 4); ctx.fill();
+      ctx.strokeStyle = "rgba(184,142,77,0.42)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#e2bd7c";
+      ctx.fillText(LANE_NAMES[l], lx, labelY + 0.5);
+    }
+    ctx.restore();
+
+    for (const side of ["north", "south"]) {
+      for (let slot = 0; slot < 6; slot++) {
+        const pt = slotCenter(side, slot);
+        const rx = pt.px - cw / 2 + 4, ry = pt.py - ch / 2 + 4;
+        const rw = cw - 8, rh = ch - 8;
+        ctx.fillStyle = side === "south" ? "rgba(10,26,42,0.52)" : "rgba(40,16,14,0.48)";
+        ctx.strokeStyle = side === "south"
+          ? (state.selectedHeroRole ? "rgba(125,211,252,0.75)" : "rgba(56,189,248,0.34)")
+          : "rgba(245,158,11,0.34)";
+        ctx.lineWidth = (side === "south" && state.selectedHeroRole) ? 1.8 : 1.1;
+        ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 8); ctx.fill(); ctx.stroke();
+
+        // Subtle row tag ("ÖN" / "ARKA") on empty slots
+        ctx.fillStyle = "rgba(203,213,225,0.22)";
+        ctx.font = "800 8px Inter, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(rowOf(slot) === 0 ? "ÖN" : "ARKA", pt.px, pt.py + ch * 0.28);
+      }
+    }
+
+    // 4. HEROES (4-FRAME PIXEL ANIMATIONS + DISTINCT PLINTHS + 2-HP PIPS + ROLE ICON)
+    const pxScale = Math.min(cw, ch) / 62;
+    const drawFw = Math.round(ANIM_FW * pxScale);
+    const drawFh = Math.round(ANIM_FH * pxScale);
+    const footOff = Math.round((60 / ANIM_FH) * drawFh) - 10;
+
+    const sorted = [...state.displayUnits].sort((a, b) => a.ay - b.ay);
+    for (const u of sorted) {
+      if (!u.alive) continue;
+      const sp = HEROES[u.role];
+      const isSouth = u.side === "south";
+      const idx = Number(u.id.slice(1));
+      const isWireSrc = state.phase === "prep" && state.wireMode && isSouth && state.wireFromIdx === idx;
+      const isSel = state.phase === "prep" && !state.wireMode && isSouth && state.selectedHeroRole === u.role;
+      const isActing = state.phase === "battle" && state.activeActorIds.has(u.id);
+
+      // Active Actor Spotlight Ring (during battle playback!)
+      if (isActing) {
+        const pulse = 0.5 + 0.5 * Math.sin(tSec * 14);
+        ctx.save();
+        ctx.strokeStyle = "#fde047";
+        ctx.fillStyle = "rgba(250,204,21,0.16)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(u.ax, u.ay + 8, 33 + pulse * 4, 17 + pulse * 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Distinct army plinth (Diamond vs Double-Rect — colorblind-proof!)
+      ctx.save();
+      if (isSouth) {
+        const rx = 26, ry = 13;
+        ctx.beginPath();
+        ctx.moveTo(u.ax, u.ay + 8 - ry); ctx.lineTo(u.ax + rx, u.ay + 8);
+        ctx.lineTo(u.ax, u.ay + 8 + ry); ctx.lineTo(u.ax - rx, u.ay + 8); ctx.closePath();
+        ctx.fillStyle = "rgba(8,28,48,0.82)"; ctx.fill();
+        ctx.strokeStyle = isActing ? "#fde047" : (isWireSrc ? "#fb923c" : (isSel ? "#fde047" : "#38bdf8"));
+        ctx.lineWidth = (isActing || isWireSrc || isSel) ? 2.5 : 1.5; ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.roundRect(u.ax - 24, u.ay - 3, 48, 20, 4);
+        ctx.fillStyle = "rgba(44,16,12,0.82)"; ctx.fill();
+        ctx.strokeStyle = isActing ? "#fde047" : "#f59e0b"; ctx.lineWidth = isActing ? 2.5 : 1.5; ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(u.ax - 21, u.ay, 42, 14, 2);
+        ctx.strokeStyle = "rgba(254,243,199,0.42)"; ctx.lineWidth = 1; ctx.stroke();
+      }
+      ctx.restore();
+
+      // Active Warden Front-Facing Energy Dome!
+      if (u.shieldOpen) {
+        ctx.save();
+        const dirY = isSouth ? -1 : 1;
+        const domeY = u.ay + dirY * 4;
+        ctx.fillStyle = "rgba(56,189,248,0.22)";
+        ctx.strokeStyle = "#bae6fd";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        if (isSouth) ctx.arc(u.ax, domeY + 8, 30, Math.PI * 1.12, Math.PI * 1.88);
+        else ctx.arc(u.ax, domeY - 8, 30, Math.PI * 0.12, Math.PI * 0.88);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(u.ax, u.ay - 4, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(125,211,252,0.55)"; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4-frame sprite
+      let sheetKey = isSouth ? "blue_idle" : "red_idle";
+      let frame = Math.floor(u.animT * (isSouth ? 5 : 4.4)) % 4;
+      if (isSouth && u.anim === "attack") { sheetKey = "blue_attack"; frame = Math.min(3, Math.floor(u.animT * 11)); }
+      else if (!isSouth && u.anim === "hit") { sheetKey = "red_hit"; frame = Math.min(3, Math.floor(u.animT * 11)); }
+      const sheet = IMGS[sheetKey];
+      if (sheet?.complete) {
+        const anchorX = isSouth ? 0.42 : 0.54;
+        ctx.drawImage(sheet, frame * ANIM_FW, 0, ANIM_FW, ANIM_FH, Math.round(u.ax - anchorX * drawFw), Math.round(u.ay - footOff), drawFw, drawFh);
+      }
+
+      // Top Speed-Order (①–⑤) / Oath-Trigger (⚡Y1–Y2) + Role + 2-HP Pip Badge
+      const oathsList = isSouth ? state.playerOaths : (state.revealOppOaths && state.currentOpp ? (state.currentOpp.oaths || []) : []);
+      const inOathIdx = oathsList.findIndex((o) => o.to === idx);
+      const inOath = inOathIdx >= 0 ? oathsList[inOathIdx] : null;
+      const ordTag = inOath ? `⚡Y${inOathIdx + 1}` : sp.ord;
+
+      const by = Math.round(u.ay - drawFh * 0.54);
+      const pw = 78, ph = 18;
+      const bx = Math.round(u.ax - pw / 2);
+      ctx.save();
+      ctx.fillStyle = isSouth ? "rgba(7,24,42,0.95)" : "rgba(46,14,10,0.95)";
+      ctx.strokeStyle = isActing ? "#fde047" : (isWireSrc ? "#fb923c" : (isSel ? "#fde047" : (isSouth ? "#7dd3fc" : "#fdba74")));
+      ctx.lineWidth = (isActing || isWireSrc || isSel) ? 1.9 : 1.2;
+      ctx.beginPath(); ctx.roundRect(bx, by - ph, pw, ph, 5); ctx.fill(); ctx.stroke();
+
+      // Left speed/oath sub-pill
+      const tagW = inOath ? 22 : 15;
+      ctx.fillStyle = inOath
+        ? (inOath.on === "success" ? "rgba(234,179,8,0.32)" : "rgba(56,189,248,0.32)")
+        : "rgba(255,255,255,0.12)";
+      ctx.beginPath(); ctx.roundRect(bx + 1.5, by - ph + 1.5, tagW, ph - 3, 3.5); ctx.fill();
+      ctx.fillStyle = inOath
+        ? (inOath.on === "success" ? "#fef08a" : "#bae6fd")
+        : "#fde68a";
+      ctx.font = "900 8px Inter, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(ordTag, bx + 1.5 + tagW / 2, by - ph / 2 + 0.5);
+
+      // Role icon + short + 2 HP pips
+      ctx.fillStyle = isSouth ? "#e0f2fe" : "#fef3c7";
+      ctx.font = "900 8px Inter, sans-serif";
+      const hearts = u.hp === 2 ? "●●" : "●○";
+      ctx.fillText(`${sp.ico}${sp.short} ${hearts}`, bx + tagW + (pw - tagW) / 2, by - ph / 2 + 0.5);
+      ctx.restore();
+    }
+
+    // 4b. OATH WIRES DRAWN ON TOP OF HEROES (ZERO OCCLUSION FOR ✓/× BADGES!)
+    const showPlayerWires = state.phase === "prep" && (state.wireMode || state.playerOaths.length > 0);
+    if (showPlayerWires) {
+      for (const o of state.playerOaths) {
+        const a = state.displayUnits.find((u) => u.id === `s${o.from}`);
+        const b = state.displayUnits.find((u) => u.id === `s${o.to}`);
+        if (a && b) drawOathWire(a.ax, a.ay, b.ax, b.ay, o.on, state.wireMode);
+      }
+    }
+    if (state.revealOppOaths && state.currentOpp) {
+      for (const o of (state.currentOpp.oaths || [])) {
+        const a = state.displayUnits.find((u) => u.id === `n${o.from}`);
+        const b = state.displayUnits.find((u) => u.id === `n${o.to}`);
+        if (a && b) drawOathWire(a.ax, a.ay, b.ax, b.ay, o.on, false);
+      }
+    }
+
+    // 5. PHYSICAL COMBAT FX & TRAVELING OATH ORBS (ZERO-LOG VISUAL CLARITY!)
+    for (const f of state.fx) {
+      const p = Math.min(1, f.t / f.dur);
+      if (f.kind === "oathArc") {
+        drawOathWire(f.x1, f.y1, f.x2, f.y2, f.on, true);
+        const sameCol = Math.abs(f.x1 - f.x2) < 8;
+        const mx = sameCol ? f.x1 + 36 : (f.x1 + f.x2) / 2 + (f.x1 < f.x2 ? -12 : 12);
+        const my = sameCol ? (f.y1 + f.y2) / 2 : (f.y1 + f.y2) / 2 - (Math.abs(f.y1 - f.y2) < 8 ? 26 : 12);
+        const q = Math.min(1, p / 0.72);
+        const inv = 1 - q;
+        const ox = inv * inv * f.x1 + 2 * inv * q * mx + q * q * f.x2;
+        const oy = inv * inv * f.y1 + 2 * inv * q * my + q * q * f.y2;
+        ctx.save();
+        ctx.fillStyle = f.on === "success" ? "#fef08a" : "#bae6fd";
+        ctx.shadowColor = f.on === "success" ? "#facc15" : "#38bdf8";
+        ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(ox, oy, p < 0.72 ? 6.5 : 6.5 + (p - 0.72) * 42, 0, Math.PI * 2);
+        ctx.globalAlpha = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
+        ctx.fill();
+        ctx.restore();
+      } else if (f.kind === "arrow") {
+        ctx.save();
+        let ax, ay, ang, alpha = 1;
+        if (f.ricochet && p > 0.46) {
+          const q = (p - 0.46) / 0.54;
+          const dirY = f.y1 > f.y2 ? 1 : -1;
+          ax = f.x2 + q * 54;
+          ay = f.y2 + dirY * q * 38;
+          ang = Math.atan2(dirY * 38, 54) + q * 3.4;
+          alpha = 1 - q;
+          // Impact spark burst on shield
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 2; ctx.globalAlpha = Math.max(0, 1 - q * 1.8);
+          for (let k = 0; k < 6; k++) {
+            const sa = (k / 6) * Math.PI * 2 + 0.3;
+            ctx.beginPath();
+            ctx.moveTo(f.x2 + Math.cos(sa) * 5, f.y2 + Math.sin(sa) * 5);
+            ctx.lineTo(f.x2 + Math.cos(sa) * (14 + q * 18), f.y2 + Math.sin(sa) * (14 + q * 18));
+            ctx.stroke();
+          }
+        } else {
+          const q = f.ricochet ? (p / 0.46) : Math.min(1, p / 0.78);
+          ax = f.x1 + (f.x2 - f.x1) * q;
+          ay = f.y1 + (f.y2 - f.y1) * q;
+          ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1);
+          alpha = p > 0.78 ? (1 - p) / 0.22 : 1;
+          // Glowing trail
+          ctx.strokeStyle = f.emp ? "rgba(253,224,71,0.55)" : (f.miss ? "rgba(148,163,184,0.38)" : "rgba(125,211,252,0.5)");
+          ctx.lineWidth = f.emp ? 4 : 2.5; ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.moveTo(ax - Math.cos(ang) * 34, ay - Math.sin(ang) * 34);
+          ctx.lineTo(ax, ay); ctx.stroke();
+        }
+        ctx.translate(ax, ay); ctx.rotate(ang); ctx.globalAlpha = Math.max(0, alpha);
+        ctx.strokeStyle = f.emp ? "#fde047" : (f.miss ? "#cbd5e1" : "#e0f2fe");
+        ctx.lineWidth = f.emp ? 3.2 : 2.4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(8, 0); ctx.stroke();
+        // Arrowhead
+        ctx.fillStyle = f.emp ? "#fef08a" : "#ffffff";
+        ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(3, -5); ctx.lineTo(5, 0); ctx.lineTo(3, 5); ctx.closePath(); ctx.fill();
+        // Fletching
+        ctx.strokeStyle = f.emp ? "#fb923c" : "#38bdf8"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-22, -4); ctx.moveTo(-18, 0); ctx.lineTo(-22, 4); ctx.stroke();
+        ctx.restore();
+      } else if (f.kind === "hookChain") {
+        ctx.save();
+        let hx, hy;
+        if (p < 0.42) {
+          const q = p / 0.42;
+          hx = f.x1 + (f.x2 - f.x1) * q;
+          hy = f.y1 + (f.y2 - f.y1) * q;
+        } else {
+          const q = (p - 0.42) / 0.58;
+          hx = f.x2 + (f.dx - f.x2) * q;
+          hy = f.y2 + (f.dy - f.y2) * q;
+        }
+        const ang = Math.atan2(hy - f.y1, hx - f.x1);
+        const dist = Math.hypot(hx - f.x1, hy - f.y1);
+        ctx.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1;
+        // Segmented iron chain links
+        ctx.strokeStyle = f.emp ? "#fde047" : "#fb923c";
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(hx, hy); ctx.stroke();
+        ctx.setLineDash([]);
+        // Hook claw head
+        if (dist > 6) {
+          ctx.translate(hx, hy); ctx.rotate(ang);
+          ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(0, 0, 8, -Math.PI * 0.7, Math.PI * 0.65); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(6, 5); ctx.lineTo(1, 9); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (f.kind === "ramCharge") {
+        ctx.save();
+        const q = Math.min(1, p / 0.54);
+        const cx = f.x1 + (f.x2 - f.x1) * q;
+        const cy = f.y1 + (f.y2 - f.y1) * q;
+        const ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1);
+        if (p < 0.6) {
+          ctx.globalAlpha = 1 - p * 0.4;
+          ctx.strokeStyle = f.emp ? "#fde047" : "#fb923c";
+          ctx.lineWidth = f.emp ? 5 : 3.5;
+          ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(cx, cy); ctx.stroke();
+          // Glowing ram chevron head
+          ctx.translate(cx, cy); ctx.rotate(ang);
+          ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(6, 0); ctx.lineTo(-12, 13); ctx.stroke();
+        } else {
+          const iq = (p - 0.6) / 0.4;
+          ctx.strokeStyle = f.emp ? "#fde047" : "#fb923c";
+          ctx.globalAlpha = 1 - iq; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(f.x2, f.y2, 10 + iq * 34, 0, Math.PI * 2); ctx.stroke();
+          if (f.domino) {
+            ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(f.x2, f.y2, 20 + iq * 46, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (f.kind === "shieldBreak") {
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        for (let k = 0; k < 8; k++) {
+          const sa = (k / 8) * Math.PI * 2 + 0.2;
+          const r = 10 + p * 38;
+          const sx = f.x + Math.cos(sa) * r;
+          const sy = f.y + Math.sin(sa) * r;
+          ctx.fillStyle = k % 2 === 0 ? "#bae6fd" : "#38bdf8";
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 5); ctx.lineTo(sx + 5, sy + 2); ctx.lineTo(sx - 4, sy + 4); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      } else if (f.kind === "bombArc") {
+        ctx.save();
+        if (p < 0.46) {
+          const q = p / 0.46;
+          const bx = f.x1 + (f.x2 - f.x1) * q;
+          const by = f.y1 + (f.y2 - f.y1) * q - Math.sin(q * Math.PI) * 52;
+          // Dashed flight trail
+          ctx.strokeStyle = "rgba(251,146,60,0.45)"; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(f.x1, f.y1);
+          ctx.quadraticCurveTo((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2 - 58, bx, by); ctx.stroke();
+          ctx.setLineDash([]);
+          // Iron bomb barrel
+          ctx.fillStyle = "#1e293b"; ctx.strokeStyle = f.emp ? "#fde047" : "#fb923c"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Burning fuse spark
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.arc(bx + 5, by - 7, 3.2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const q = (p - 0.46) / 0.54;
+          const pts = f.blastPts && f.blastPts.length > 0 ? f.blastPts : [{ px: f.x2, py: f.y2, isCenter: true }];
+          for (const bp of pts) {
+            const maxR = (f.emp && bp.isCenter) ? 48 : 34;
+            ctx.globalAlpha = Math.max(0, 1 - q);
+            ctx.fillStyle = f.blocked ? "rgba(125,211,252,0.35)" : ((f.emp && bp.isCenter) ? "rgba(253,224,71,0.42)" : "rgba(251,146,60,0.38)");
+            ctx.strokeStyle = f.blocked ? "#bae6fd" : ((f.emp && bp.isCenter) ? "#fef08a" : "#fb923c");
+            ctx.lineWidth = (f.emp && bp.isCenter) ? 3.5 : 2.6;
+            ctx.beginPath(); ctx.arc(bp.px, bp.py, 10 + q * maxR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (f.kind === "ring") {
+        ctx.save();
+        ctx.strokeStyle = f.color; ctx.globalAlpha = 1 - p; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(f.x, f.y, 12 + p * 36, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      } else if (f.kind === "float") {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p * p);
+        ctx.font = "900 12px Inter, sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#060b11"; ctx.fillText(f.text, f.x + 1.2, f.y - p * 26 + 1.2);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - p * 26);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+    requestAnimationFrame(draw);
+  }
+
+  // --- CANVAS INTERACTION (PLACEMENT & DIRECT OATH WIRING!) ---
+  function pickSouthSlot(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const px = clientX - rect.left, py = clientY - rect.top;
+    for (let slot = 0; slot < 6; slot++) {
+      const c = slotCenter("south", slot);
+      if (Math.abs(px - c.px) <= view.cellW * 0.48 && Math.abs(py - c.py) <= view.cellH * 0.48) return slot;
+    }
+    return null;
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (state.phase !== "prep") return;
+    SFX.ensure();
+    const slot = pickSouthSlot(e.clientX, e.clientY);
+    if (slot === null) return;
+
+    const existingIdx = state.playerArmy.findIndex((x) => x.slot === slot);
+
+    if (state.wireMode) {
+      if (existingIdx < 0) { showToast("Yemin bağlamak için bir kahramana dokun"); return; }
+      SFX.click();
+      if (state.wireFromIdx === null) {
+        state.wireFromIdx = existingIdx;
+      } else if (state.wireFromIdx === existingIdx) {
+        state.wireFromIdx = null;
+      } else {
+        tryAddOath(state.wireFromIdx, existingIdx);
+        return;
+      }
+      updateUI();
+      return;
+    }
+
+    // Placement / Swapping mode
+    if (state.selectedHeroRole) {
+      const selIdx = state.playerArmy.findIndex((x) => x.unit === state.selectedHeroRole);
+      SFX.click();
+      if (selIdx >= 0) {
+        // Already deployed: move to empty slot OR swap slots with occupant!
+        if (existingIdx >= 0 && existingIdx !== selIdx) {
+          const tmp = state.playerArmy[selIdx].slot;
+          state.playerArmy[selIdx].slot = slot;
+          state.playerArmy[existingIdx].slot = tmp;
+        } else {
+          state.playerArmy[selIdx].slot = slot;
+        }
+      } else {
+        // From bench: replace occupant (keeping Oaths valid!) or fill if < 4
+        if (existingIdx >= 0) {
+          state.playerArmy[existingIdx].unit = state.selectedHeroRole;
+        } else if (state.playerArmy.length < 4) {
+          state.playerArmy.push({ unit: state.selectedHeroRole, slot });
+        } else {
+          showToast("4 kahraman dolu — değiştirmek istediğin kahramanın üstüne dokun");
+          return;
+        }
+      }
+      state.selectedHeroRole = null;
+      syncPrepDisplayUnits();
+      updateUI();
+      return;
+    }
+
+    if (existingIdx >= 0) {
+      SFX.click();
+      state.selectedHeroRole = state.playerArmy[existingIdx].unit;
+      updateUI();
+    }
+  });
+
+  // --- BUTTONS ---
+  btnWire.addEventListener("click", () => {
+    if (state.phase !== "prep") return;
+    SFX.ensure(); SFX.click();
+    state.wireMode = !state.wireMode;
+    state.wireFromIdx = null;
+    state.selectedHeroRole = null;
+    updateUI();
+  });
+  btnFight.addEventListener("click", startBattle);
+  btnSpeed.addEventListener("click", () => { SFX.click(); state.speedMult = state.speedMult === 1 ? 2 : 1; updateUI(); });
+  btnTut.addEventListener("click", () => { SFX.click(); if (state.tutorialStep > 0) startNewArena(); else startTutorial(1); });
+  btnTutClose.addEventListener("click", () => { SFX.click(); startNewArena(); });
+  btnGray.addEventListener("click", () => {
+    SFX.click();
+    appEl.classList.toggle("grayscale");
+    btnGray.classList.toggle("on", appEl.classList.contains("grayscale"));
+    showToast(appEl.classList.contains("grayscale") ? "Gri Tonlu Test Açık" : "Normal Renkler");
+  });
+  btnMute.addEventListener("click", () => { SFX.muted = !SFX.muted; btnMute.textContent = SFX.muted ? "🔇" : "🔊"; });
+  btnRules.addEventListener("click", () => { SFX.click(); modalRules.classList.add("open"); });
+  document.getElementById("closeRules").addEventListener("click", () => modalRules.classList.remove("open"));
+  document.getElementById("closeRulesBtn").addEventListener("click", () => modalRules.classList.remove("open"));
+
+  document.getElementById("btnReplay").addEventListener("click", () => { SFX.click(); replayBattle(); });
+  document.getElementById("btnRematch").addEventListener("click", () => {
+    SFX.click();
+    modalResult.classList.remove("open");
+    state.phase = "prep";
+    state.revealOppOaths = true; // Now you know their secret oaths — counter-build them!
+    syncPrepDisplayUnits();
+    showToast("Rakibin gizli yeminlerini gördün — şimdi karşı makine kur!");
+    updateUI();
+  });
+  document.getElementById("btnNextOpp").addEventListener("click", () => {
+    SFX.click();
+    if (state.arenaIdx < 2) loadArenaMatch(state.arenaIdx + 1);
+    else startNewArena();
+  });
+  document.getElementById("btnShareLink").addEventListener("click", () => {
+    SFX.click();
+    const code = encodeArmyToHash({ army: state.playerArmy, oaths: state.playerOaths }, "Meydan Okuyan");
+    const url = `${window.location.origin}${window.location.pathname}#army=${code}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => showToast("🔗 'Ordumu Yen' meydan okuma linki kopyalandı!")).catch(() => showToast("Link hazır (URL'den kopyala)"));
+    }
+    window.location.hash = `army=${code}`;
+  });
+  window.addEventListener("resize", resize);
+
+  // Read-only test hook
+  window.__OATHWIRE_STATE__ = () => ({
+    phase: state.phase,
+    wireMode: state.wireMode,
+    arenaIdx: state.arenaIdx,
+    oppName: state.currentOpp?.name,
+    playerArmy: state.playerArmy,
+    playerOaths: state.playerOaths,
+    battleResult: state.battleResult ? {
+      winner: state.battleResult.winner,
+      triggeredOaths: state.battleResult.triggeredOaths,
+      steps: state.battleResult.steps.length,
+    } : null,
+  });
+
+  // Load assets & launch
+  const keys = Object.keys(ASSETS);
+  let loaded = 0;
+  keys.forEach((k) => {
+    const im = new Image();
+    im.onload = im.onerror = () => {
+      loaded++;
+      if (loaded === keys.length) {
+        extractWaterMask();
+        resize();
+        const sharedOpp = decodeArmyFromHash(window.location.hash);
+        startNewArena(sharedOpp);
+        requestAnimationFrame(draw);
+      }
+    };
+    im.src = ASSETS[k];
+    IMGS[k] = im;
+  });
+})();
+</script>
+</body>
+</html>
