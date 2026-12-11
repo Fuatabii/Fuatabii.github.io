@@ -200,9 +200,15 @@
     box-shadow: 0 0 10px rgba(251,146,60,0.5);
   }
   .hero-ico { font-size: 14px; line-height: 1; }
-  .hero-nm { font-size: 8.6px; font-weight: 800; color: #e2e8f0; margin-top: 2px; }
-  .hero-st { font-size: 7.6px; font-weight: 700; color: #7dd3fc; }
+  .hero-thumb { width: 28px; height: 24px; object-fit: contain; image-rendering: pixelated; display: block; }
+  .hero-nm { font-size: 8.6px; font-weight: 800; color: #e2e8f0; margin-top: 1px; }
+  .hero-st { font-size: 7.5px; font-weight: 700; color: #7dd3fc; }
   .hero-chip:not(.deployed) .hero-st { color: #94a3b8; }
+  .btn-fight.pulse-go {
+    box-shadow: 0 0 16px rgba(250,204,21,0.85), 0 0 0 2px #fef08a;
+    animation: pulseGo 0.9s infinite alternate;
+  }
+  @keyframes pulseGo { from { transform: scale(1); } to { transform: scale(1.04); } }
 
   /* OATH CHIPS + ACTION ROW */
   .oath-row {
@@ -324,15 +330,15 @@
       <span id="oppName">▬ RAKİP: Demir Duvar</span>
       <span id="oppHint" class="opp-sub">2 gizli yemin (?) · Karşı makine kur</span>
     </div>
-    <div id="turnBar" class="turn-bar" title="Her dalgada kahramanların ateşleme sırası (Yeminle bağlı olanlar tetiklenince ateşlenir)">
+    <div id="turnBar" class="turn-bar" title="Başlangıç kahramanlarının ateşleme sırası · Yeminle bağlı olanlar tetiklendiği anda ateşlenir">
       <span class="turn-lbl">SIRA</span>
       <div class="turn-steps">
         <span class="turn-step" data-phase="W">①🛡</span><span class="turn-arr">›</span>
         <span class="turn-step" data-phase="R">②➹</span><span class="turn-arr">›</span>
         <span class="turn-step" data-phase="H">③🪝</span><span class="turn-arr">›</span>
         <span class="turn-step" data-phase="B">④🐏</span><span class="turn-arr">›</span>
-        <span class="turn-step" data-phase="P">⑤💣</span><span class="turn-arr">›</span>
-        <span class="turn-step oath-step" data-phase="OATH">⚡Y</span>
+        <span class="turn-step" data-phase="P">⑤💣</span><span class="turn-arr">|</span>
+        <span class="turn-step oath-step" data-phase="OATH">⚡YEMİN</span>
       </div>
     </div>
   </header>
@@ -341,11 +347,14 @@
     <canvas id="gameCanvas"></canvas>
     <div id="banner">⚡ OATHWIRE v2.0 · SAVAŞ YEMİNİ</div>
     <div id="tutBar">
-      <div>
-        <div id="tutTitle" class="tut-title">ÖĞRETİCİ 1/2 · HESAPLANMIŞ BAŞARISIZLIK</div>
+      <div style="min-width:0;flex:1;">
+        <div id="tutTitle" class="tut-title">15 SN İLK MAÇ · B-PLANI (×) KUR</div>
         <div id="tutDesc" class="tut-desc">—</div>
       </div>
-      <button id="btnTutClose" class="btn-sec">ÇIK</button>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button id="btnTutQuick" class="btn-wire" style="padding:5px 7px;font-size:9.5px;">🔗 BAĞLA</button>
+        <button id="btnTutClose" class="btn-sec" style="padding:5px 7px;font-size:9.5px;">ATLA</button>
+      </div>
     </div>
   </main>
 
@@ -426,17 +435,22 @@
 (() => {
   'use strict';
 
-  // --- LOCKED YOL 1 PURE 2B BÜYÜLÜ VADİ ASSETS ---
+  // --- LOCKED YOL 1 PURE 2B BÜYÜLÜ VADİ ASSETS (5 DISTINCT SILHOUETTES x 2 ARMIES!) ---
   const ASSETS = {
     arena: "assets_starglade/arena_pixel.png",
     waterMask: "assets_starglade/arena_water_mask.png",
-    blue_idle: "assets_starglade/blue_idle.png",
-    blue_walk: "assets_starglade/blue_walk.png",
-    blue_attack: "assets_starglade/blue_attack.png",
-    red_idle: "assets_starglade/red_idle.png",
-    red_hit: "assets_starglade/red_hit.png",
+    W_blue: "assets_starglade/hero_W_blue.png",
+    R_blue: "assets_starglade/hero_R_blue.png",
+    H_blue: "assets_starglade/hero_H_blue.png",
+    B_blue: "assets_starglade/hero_B_blue.png",
+    P_blue: "assets_starglade/hero_P_blue.png",
+    W_red:  "assets_starglade/hero_W_red.png",
+    R_red:  "assets_starglade/hero_R_red.png",
+    H_red:  "assets_starglade/hero_H_red.png",
+    B_red:  "assets_starglade/hero_B_red.png",
+    P_red:  "assets_starglade/hero_P_red.png",
   };
-  const ARENA_W = 195, ARENA_H = 346, ANIM_FW = 88, ANIM_FH = 64;
+  const ARENA_W = 195, ARENA_H = 346, HERO_SW = 96, HERO_SH = 84;
   const IMGS = {};
 
   // --- 5 HEROES (2 HP EACH, YEMİN GÜCÜ +1 WHEN OATH-TRIGGERED!) ---
@@ -887,6 +901,7 @@
   const tutBar = document.getElementById("tutBar");
   const tutTitle = document.getElementById("tutTitle");
   const tutDesc = document.getElementById("tutDesc");
+  const btnTutQuick = document.getElementById("btnTutQuick");
   const btnTutClose = document.getElementById("btnTutClose");
   const infoTitle = document.getElementById("infoTitle");
   const infoBadge = document.getElementById("infoBadge");
@@ -1038,9 +1053,25 @@
     updateUI();
   }
 
-  // --- INTERACTIVE 2-STEP TUTORIAL ("MY PLAN FAILED. EXACTLY AS PLANNED!") ---
+  // --- DEFAULT 4v4 STARTER SQUAD ---
+  function defaultPlayerSquad() {
+    return {
+      army: [
+        { unit: "R", slot: 3 },
+        { unit: "H", slot: 1 },
+        { unit: "P", slot: 4 },
+        { unit: "W", slot: 2 },
+      ],
+      oaths: [
+        { from: 0, to: 1, on: "fail" },
+        { from: 1, to: 2, on: "success" },
+      ],
+    };
+  }
+
+  // --- AUTOMATIC 15-SECOND 2v2 FIRST-OPEN INTRO (ZERO CLUTTER!) ---
   function startTutorial(step = 1) {
-    state.tutorialStep = step;
+    state.tutorialStep = 1;
     state.phase = "prep";
     state.wireMode = true;
     state.wireFromIdx = null;
@@ -1048,37 +1079,17 @@
     state.revealOppOaths = false;
     modalResult.classList.remove("open");
 
-    if (step === 1) {
-      state.currentOpp = {
-        name: "Eğitim: Kalkanlı Duvar", tag: "Sol kalkanı kırmak için B-Planı kur!",
-        army: [{ unit: "W", slot: 0 }, { unit: "R", slot: 2 }, { unit: "P", slot: 5 }, { unit: "B", slot: 3 }],
-        oaths: [],
-      };
-      state.playerArmy = [
-        { unit: "R", slot: 3 }, // Sol-Arka: düşman Muhafız'a vurup SEKECEK!
-        { unit: "H", slot: 1 }, // Orta-Ön: sağdaki Okçuyu ortaya çeker
-        { unit: "P", slot: 4 }, // Orta-Arka: tüm ön sırayı patlatır!
-        { unit: "W", slot: 2 },
-      ];
-      state.playerOaths = [{ from: 1, to: 2, on: "success" }]; // Kancacı -> Bombacı hazır; oyuncu Okçu × -> Kancacı bağlasın!
-      tutTitle.textContent = "ÖĞRETİCİ 1/2 · HESAPLANMIŞ BAŞARISIZLIK (×)";
-      tutDesc.textContent = "Sol Okçun düşman Muhafız'dan sekecek! Okçu'ya, sonra Kancacı'ya dokunup B-Planı (×) bağla ve ÇARPIŞTIR!";
-    } else {
-      state.currentOpp = {
-        name: "Eğitim: Merkez Sürüsü", tag: "Kanca + Koçbaşı Domino Ezmesi!",
-        army: [{ unit: "W", slot: 1 }, { unit: "P", slot: 4 }, { unit: "R", slot: 0 }, { unit: "H", slot: 2 }],
-        oaths: [{ from: 0, to: 1, on: "success" }],
-      };
-      state.playerArmy = [
-        { unit: "H", slot: 0 }, // Sol-Ön
-        { unit: "B", slot: 1 }, // Orta-Ön: Kalkan kır + Domino!
-        { unit: "P", slot: 4 }, // Orta-Arka
-        { unit: "R", slot: 2 },
-      ];
-      state.playerOaths = [{ from: 1, to: 2, on: "success" }];
-      tutTitle.textContent = "ÖĞRETİCİ 2/2 · KALKAN KIR + YEMİN GÜCÜ";
-      tutDesc.textContent = "Koçbaşı (Orta) düşman kalkanını parçalayıp arkayı ezer! 2. yemini bağla ve ÇARPIŞTIR'a bas!";
-    }
+    // Ultra-clear 2v2: Blue Okçu faces Red Dev Kalkan (Muhafız); wiring Okçu ×→ Kancacı solves it!
+    state.currentOpp = {
+      name: "15 sn İlk Ders (2v2)", tag: "Okun kalkandan sekince B-Planın devreye girer!",
+      army: [{ unit: "W", slot: 0 }, { unit: "R", slot: 2 }],
+      oaths: [],
+    };
+    state.playerArmy = [
+      { unit: "R", slot: 3 }, // Sol-Arka: düşman Muhafız kalkanından SEKECEK!
+      { unit: "H", slot: 1 }, // Orta-Ön: ok sekince (×) güçlenip düşman kalkanı yana çeker!
+    ];
+    state.playerOaths = [];
 
     tutBar.classList.add("open");
     syncPrepDisplayUnits();
@@ -1096,6 +1107,13 @@
     state.revealOppOaths = false;
     state.arenaIdx = 0;
     state.arenaResults = [null, null, null];
+
+    // If coming out of 2v2 intro, restore full 4-hero starter squad cleanly
+    if (state.playerArmy.length !== 4) {
+      const def = defaultPlayerSquad();
+      state.playerArmy = def.army;
+      state.playerOaths = def.oaths;
+    }
 
     // Pick 3 distinct Ghost Armies (if URL challenge link, opponent #1 is the friend's army!)
     const pool = [...GHOST_ARMIES].sort(() => Math.random() - 0.5);
@@ -1124,7 +1142,8 @@
   // --- START BATTLE PLAYBACK ---
   function startBattle() {
     if (state.phase !== "prep") return;
-    if (state.playerArmy.length !== 4) { showToast("Önce 4 kahramanı sahaya diz"); return; }
+    const minUnits = state.tutorialStep > 0 ? 2 : 4;
+    if (state.playerArmy.length < minUnits) { showToast(`Önce ${minUnits} kahramanı sahaya diz`); return; }
     SFX.ensure();
     SFX.click();
     state.phase = "battle";
@@ -1336,13 +1355,9 @@
     updateTurnBar();
     const res = state.battleResult;
     if (state.tutorialStep > 0) {
-      if (state.tutorialStep === 1) {
-        showBanner("✓ HARİKA! ŞİMDİ 2. ADIM");
-        setTimeout(() => startTutorial(2), 900);
-      } else {
-        showBanner("🎓 ÖĞRETİCİ TAMAM! ARENA BAŞLADI");
-        setTimeout(() => startNewArena(), 950);
-      }
+      try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {}
+      showBanner("🎓 MANTIĞI ÇÖZDÜN! 4v4 ARENA BAŞLADI");
+      setTimeout(() => startNewArena(), 1150);
       return;
     }
 
@@ -1397,17 +1412,32 @@
     btnSpeed.textContent = `${state.speedMult}×`;
     btnTut.classList.toggle("on", state.tutorialStep > 0);
     btnWire.classList.toggle("on", state.wireMode);
-    btnFight.disabled = state.phase !== "prep" || state.playerArmy.length !== 4;
+    const minUnits = state.tutorialStep > 0 ? 2 : 4;
+    const introWired = state.tutorialStep > 0 && state.playerOaths.length > 0;
+    btnFight.disabled = state.phase !== "prep" || state.playerArmy.length < minUnits || (state.tutorialStep > 0 && !introWired);
+    btnFight.classList.toggle("pulse-go", state.phase === "prep" && introWired);
     updateTurnBar();
 
+    if (state.tutorialStep > 0 && state.phase === "prep") {
+      if (!introWired) {
+        tutTitle.textContent = "15 SN İLK MAÇ (1/2) · B-PLANI (×) BAĞLA";
+        tutDesc.textContent = "Okçun düşman dev kalkanından sekecek! Okçu'ya sonra Kancacı'ya dokun (ya da BAĞLA'ya bas).";
+        btnTutQuick.style.display = "inline-flex";
+      } else {
+        tutTitle.textContent = "15 SN İLK MAÇ (2/2) · HARİKA! ŞİMDİ ÇARPIŞTIR";
+        tutDesc.textContent = "Okun sekince (×) Kancacı güçlenip düşman kalkanı yana çekecek — alttaki ⚔ ÇARPIŞTIR'a bas!";
+        btnTutQuick.style.display = "none";
+      }
+    }
+
     if (state.currentOpp) {
-      oppNameEl.textContent = `▬ RAKİP: ${state.currentOpp.name}`;
-      oppHintEl.textContent = state.revealOppOaths
+      oppNameEl.textContent = state.tutorialStep > 0 ? `🎓 ${state.currentOpp.name}` : `▬ RAKİP: ${state.currentOpp.name}`;
+      oppHintEl.textContent = state.revealOppOaths || state.tutorialStep > 0
         ? `${state.currentOpp.tag}`
         : `${state.currentOpp.oaths.length} gizli yemin (?) · Karşı makine kur`;
     }
 
-    // 5-hero bench chips
+    // 5-hero bench chips (with crisp pixel-art hero portrait thumbnails!)
     benchRow.innerHTML = "";
     for (const r of HERO_IDS) {
       const sp = HEROES[r];
@@ -1419,7 +1449,7 @@
         (state.selectedHeroRole === r ? " selected" : "") +
         (state.wireMode && state.wireFromIdx === depIdx && deployed ? " oath-src" : "");
       chip.innerHTML = `
-        <span class="hero-ico">${sp.ico}</span>
+        <img class="hero-thumb" src="${ASSETS[r + "_blue"]}" alt="${sp.name}" />
         <span class="hero-nm">${sp.ord} ${sp.short}</span>
         <span class="hero-st">${deployed ? LANE_SHORT[laneOf(state.playerArmy[depIdx].slot)] + (rowOf(state.playerArmy[depIdx].slot) === 0 ? "-Ö" : "-A") : "YEDEK"}</span>
       `;
@@ -1482,26 +1512,36 @@
     }
 
     // Info Card text (fixed 2-line height, zero jump!)
-    infoBadge.textContent = `${state.playerArmy.length}/4 · ${state.playerOaths.length}/2 YEMİN`;
+    const capUnits = state.tutorialStep > 0 ? 2 : 4;
+    const capOaths = state.tutorialStep > 0 ? 1 : 2;
+    infoBadge.textContent = `${state.playerArmy.length}/${capUnits} · ${state.playerOaths.length}/${capOaths} YEMİN`;
     if (state.phase === "battle") {
-      infoTitle.textContent = "⚔ Savaş Yeminleri Tetikleniyor...";
-      infoSub.textContent = "✓ Düz altın = Başarı Yemini · × Kesikli camgöbeği = Hesaplanmış Başarısızlık (B-Planı)";
+      infoTitle.textContent = "⚔ Çarpışma İzleniyor...";
+      infoSub.textContent = "✓ Düz altın = Başarınca tetiklenir · × Kesikli camgöbeği = Sekerse / boşa çıkarsa B-Planı!";
+    } else if (state.tutorialStep > 0) {
+      if (state.playerOaths.length === 0) {
+        infoTitle.textContent = "👆 Okçu → Kancacı'ya dokun (B-Planı kur)";
+        infoSub.textContent = "Okun kalkandan sekince (×) Kancacı güçlenip kalkanlı düşmanı yana çekecek!";
+      } else {
+        infoTitle.textContent = "✓ B-Planı bağlı! Şimdi ⚔ ÇARPIŞTIR'a bas!";
+        infoSub.textContent = "Okun kalkandan sekişini ve Kancacı'nın zincirle karşılık verişini izle!";
+      }
     } else if (state.wireMode) {
       if (state.wireFromIdx !== null) {
         const fn = HEROES[state.playerArmy[state.wireFromIdx].unit].name;
         infoTitle.textContent = `🔗 ${fn} → Hangi kahramanı tetiklesin?`;
-        infoSub.textContent = "Bağlamak istediğin 2. kahramana dokun (Yeminli kahraman ⚡ +1 GÜÇ alır!)";
+        infoSub.textContent = "Bağlamak istediğin 2. kahramana dokun (tetiklenen kahraman ⚡ +1 GÜÇ alır!)";
       } else {
-        infoTitle.textContent = "🔗 YEMİN MODU — Tetikleyici kahramana dokun";
-        infoSub.textContent = "Önce olayı başlatacak kahramanı, sonra tepki verecek kahramanı seç (en fazla 2 yemin)";
+        infoTitle.textContent = "🔗 YEMİN BAĞLA — 1. kahramana, sonra 2. kahramana dokun";
+        infoSub.textContent = "Bağlı kahraman tetiklenince +1 güçle ateşlenir · Alttaki yemine dokunarak ✓ / × değiştir";
       }
     } else if (state.selectedHeroRole) {
       const sp = HEROES[state.selectedHeroRole];
-      infoTitle.textContent = `◆ ${sp.ico} ${sp.name} (${sp.hp} Can) — Yerleştirmek için bir yuvaya dokun`;
+      infoTitle.textContent = `◆ ${sp.name} (${sp.hp} Can) — Yerleştirmek için bir kareye dokun`;
       infoSub.textContent = sp.desc;
     } else {
-      infoTitle.textContent = "Kahraman diz, 🔗 YEMİN bağla, çarpıştır!";
-      infoSub.textContent = "İpucu: Alttaki yemin kutusuna dokunarak ✓ (Başarı) ↔ × (B-Planı) anında çevirebilirsin!";
+      infoTitle.textContent = "4 kahramanını diz, 🔗 YEMİN bağla, çarpıştır!";
+      infoSub.textContent = "Alttaki yemin kutusuna dokunarak ✓ (Başarırsa) ↔ × (Sekerse / B-Planı) anında çevirebilirsin!";
     }
   }
 
@@ -1692,11 +1732,9 @@
       }
     }
 
-    // 4. HEROES (4-FRAME PIXEL ANIMATIONS + DISTINCT PLINTHS + 2-HP PIPS + ROLE ICON)
-    const pxScale = Math.min(cw, ch) / 62;
-    const drawFw = Math.round(ANIM_FW * pxScale);
-    const drawFh = Math.round(ANIM_FH * pxScale);
-    const footOff = Math.round((60 / ANIM_FH) * drawFh) - 10;
+    // 4. HEROES (5 DISTINCT PIXEL-ART SILHOUETTES + PROCEDURAL BREATH/LUNGE/HIT + CLEAN BADGES!)
+    const drawFh = Math.round(Math.min(cw, ch) * 0.88);
+    const drawFw = Math.round(drawFh * (HERO_SW / HERO_SH));
 
     const sorted = [...state.displayUnits].sort((a, b) => a.ay - b.ay);
     for (const u of sorted) {
@@ -1715,25 +1753,25 @@
         ctx.strokeStyle = "#fde047";
         ctx.fillStyle = "rgba(250,204,21,0.16)";
         ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.ellipse(u.ax, u.ay + 8, 33 + pulse * 4, 17 + pulse * 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(u.ax, u.ay + 10, 33 + pulse * 4, 16 + pulse * 2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
       // Distinct army plinth (Diamond vs Double-Rect — colorblind-proof!)
       ctx.save();
       if (isSouth) {
-        const rx = 26, ry = 13;
+        const rx = 27, ry = 13;
         ctx.beginPath();
-        ctx.moveTo(u.ax, u.ay + 8 - ry); ctx.lineTo(u.ax + rx, u.ay + 8);
-        ctx.lineTo(u.ax, u.ay + 8 + ry); ctx.lineTo(u.ax - rx, u.ay + 8); ctx.closePath();
+        ctx.moveTo(u.ax, u.ay + 10 - ry); ctx.lineTo(u.ax + rx, u.ay + 10);
+        ctx.lineTo(u.ax, u.ay + 10 + ry); ctx.lineTo(u.ax - rx, u.ay + 10); ctx.closePath();
         ctx.fillStyle = "rgba(8,28,48,0.82)"; ctx.fill();
         ctx.strokeStyle = isActing ? "#fde047" : (isWireSrc ? "#fb923c" : (isSel ? "#fde047" : "#38bdf8"));
         ctx.lineWidth = (isActing || isWireSrc || isSel) ? 2.5 : 1.5; ctx.stroke();
       } else {
-        ctx.beginPath(); ctx.roundRect(u.ax - 24, u.ay - 3, 48, 20, 4);
+        ctx.beginPath(); ctx.roundRect(u.ax - 25, u.ay - 1, 50, 20, 4);
         ctx.fillStyle = "rgba(44,16,12,0.82)"; ctx.fill();
         ctx.strokeStyle = isActing ? "#fde047" : "#f59e0b"; ctx.lineWidth = isActing ? 2.5 : 1.5; ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(u.ax - 21, u.ay, 42, 14, 2);
+        ctx.beginPath(); ctx.roundRect(u.ax - 22, u.ay + 2, 44, 14, 2);
         ctx.strokeStyle = "rgba(254,243,199,0.42)"; ctx.lineWidth = 1; ctx.stroke();
       }
       ctx.restore();
@@ -1747,59 +1785,103 @@
         ctx.strokeStyle = "#bae6fd";
         ctx.lineWidth = 2.8;
         ctx.beginPath();
-        if (isSouth) ctx.arc(u.ax, domeY + 8, 30, Math.PI * 1.12, Math.PI * 1.88);
-        else ctx.arc(u.ax, domeY - 8, 30, Math.PI * 0.12, Math.PI * 0.88);
+        if (isSouth) ctx.arc(u.ax, domeY + 8, 32, Math.PI * 1.12, Math.PI * 1.88);
+        else ctx.arc(u.ax, domeY - 8, 32, Math.PI * 0.12, Math.PI * 0.88);
         ctx.stroke();
-        ctx.beginPath(); ctx.arc(u.ax, u.ay - 4, 26, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(u.ax, u.ay - 4, 27, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "rgba(125,211,252,0.55)"; ctx.lineWidth = 1.4; ctx.stroke();
         ctx.restore();
       }
 
-      // 4-frame sprite
-      let sheetKey = isSouth ? "blue_idle" : "red_idle";
-      let frame = Math.floor(u.animT * (isSouth ? 5 : 4.4)) % 4;
-      if (isSouth && u.anim === "attack") { sheetKey = "blue_attack"; frame = Math.min(3, Math.floor(u.animT * 11)); }
-      else if (!isSouth && u.anim === "hit") { sheetKey = "red_hit"; frame = Math.min(3, Math.floor(u.animT * 11)); }
-      const sheet = IMGS[sheetKey];
-      if (sheet?.complete) {
-        const anchorX = isSouth ? 0.42 : 0.54;
-        ctx.drawImage(sheet, frame * ANIM_FW, 0, ANIM_FW, ANIM_FH, Math.round(u.ax - anchorX * drawFw), Math.round(u.ay - footOff), drawFw, drawFh);
+      // Distinct Role Pixel Sprite + Alive Idle Breathing, Attack Lunge & Hit Recoil!
+      const imgKey = `${u.role}_${isSouth ? "blue" : "red"}`;
+      const spImg = IMGS[imgKey];
+      if (spImg?.complete) {
+        const breath = Math.sin(u.animT * 3.8 + idx * 1.3);
+        let offX = 0, offY = breath * 1.4, scX = 1 - breath * 0.015, scY = 1 + breath * 0.022;
+        if (u.anim === "attack") {
+          const ap = Math.min(1, u.animT / 0.42);
+          const lunge = Math.sin(ap * Math.PI);
+          offY += (isSouth ? -15 : 15) * lunge;
+          scX = 1 + 0.07 * lunge; scY = 1 - 0.04 * lunge;
+        } else if (u.anim === "hit") {
+          const hp = Math.min(1, u.animT / 0.42);
+          offX += Math.sin(hp * Math.PI * 5) * 6 * (1 - hp);
+          offY += (isSouth ? 5 : -5) * (1 - hp);
+        }
+        const dw = Math.round(drawFw * scX);
+        const dh = Math.round(drawFh * scY);
+        const dx = Math.round(u.ax + offX - dw / 2);
+        const dy = Math.round(u.ay + 14 + offY - dh);
+        ctx.save();
+        if (u.anim === "hit" && u.animT < 0.14) ctx.filter = "brightness(2.1)";
+        ctx.drawImage(spImg, dx, dy, dw, dh);
+        ctx.restore();
       }
 
-      // Top Speed-Order (①–⑤) / Oath-Trigger (⚡Y1–Y2) + Role + 2-HP Pip Badge
+      // Clean Top Badge (Starter: ① OKÇ ●● · Oath-bound: ⚡ KAN ●● — less clutter!)
       const oathsList = isSouth ? state.playerOaths : (state.revealOppOaths && state.currentOpp ? (state.currentOpp.oaths || []) : []);
       const inOathIdx = oathsList.findIndex((o) => o.to === idx);
       const inOath = inOathIdx >= 0 ? oathsList[inOathIdx] : null;
-      const ordTag = inOath ? `⚡Y${inOathIdx + 1}` : sp.ord;
+      const ordTag = inOath ? "⚡" : sp.ord;
 
-      const by = Math.round(u.ay - drawFh * 0.54);
-      const pw = 78, ph = 18;
+      const by = Math.round(u.ay + 14 - drawFh + 6);
+      const pw = 66, ph = 17;
       const bx = Math.round(u.ax - pw / 2);
       ctx.save();
-      ctx.fillStyle = isSouth ? "rgba(7,24,42,0.95)" : "rgba(46,14,10,0.95)";
+      ctx.fillStyle = isSouth ? "rgba(7,24,42,0.94)" : "rgba(46,14,10,0.94)";
       ctx.strokeStyle = isActing ? "#fde047" : (isWireSrc ? "#fb923c" : (isSel ? "#fde047" : (isSouth ? "#7dd3fc" : "#fdba74")));
       ctx.lineWidth = (isActing || isWireSrc || isSel) ? 1.9 : 1.2;
       ctx.beginPath(); ctx.roundRect(bx, by - ph, pw, ph, 5); ctx.fill(); ctx.stroke();
 
-      // Left speed/oath sub-pill
-      const tagW = inOath ? 22 : 15;
+      // Left speed / oath mini-pill
+      const tagW = 16;
       ctx.fillStyle = inOath
-        ? (inOath.on === "success" ? "rgba(234,179,8,0.32)" : "rgba(56,189,248,0.32)")
+        ? (inOath.on === "success" ? "rgba(234,179,8,0.34)" : "rgba(56,189,248,0.34)")
         : "rgba(255,255,255,0.12)";
       ctx.beginPath(); ctx.roundRect(bx + 1.5, by - ph + 1.5, tagW, ph - 3, 3.5); ctx.fill();
       ctx.fillStyle = inOath
         ? (inOath.on === "success" ? "#fef08a" : "#bae6fd")
         : "#fde68a";
-      ctx.font = "900 8px Inter, sans-serif";
+      ctx.font = "900 8.5px Inter, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(ordTag, bx + 1.5 + tagW / 2, by - ph / 2 + 0.5);
 
-      // Role icon + short + 2 HP pips
+      // Short name + 2 HP pips
       ctx.fillStyle = isSouth ? "#e0f2fe" : "#fef3c7";
-      ctx.font = "900 8px Inter, sans-serif";
+      ctx.font = "900 8.2px Inter, sans-serif";
       const hearts = u.hp === 2 ? "●●" : "●○";
-      ctx.fillText(`${sp.ico}${sp.short} ${hearts}`, bx + tagW + (pw - tagW) / 2, by - ph / 2 + 0.5);
+      ctx.fillText(`${sp.short} ${hearts}`, bx + tagW + (pw - tagW) / 2, by - ph / 2 + 0.5);
       ctx.restore();
+    }
+
+    // 4a. PULSING 2v2 INTRO GUIDE ARROW (IMPOSSIBLE TO MISS ON FIRST VISIT!)
+    if (state.tutorialStep > 0 && state.phase === "prep" && state.playerOaths.length === 0) {
+      const a = state.displayUnits.find((u) => u.id === "s0");
+      const b = state.displayUnits.find((u) => u.id === "s1");
+      if (a && b) {
+        const pulse = 0.5 + 0.5 * Math.sin(tSec * 6);
+        ctx.save();
+        ctx.strokeStyle = `rgba(56,189,248,${0.55 + pulse * 0.45})`;
+        ctx.lineWidth = 3.2;
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -tSec * 36;
+        ctx.beginPath(); ctx.moveTo(a.ax, a.ay); ctx.quadraticCurveTo((a.ax + b.ax) / 2 - 14, (a.ay + b.ay) / 2 - 18, b.ax, b.ay); ctx.stroke();
+        ctx.setLineDash([]);
+        // Pulsing tap rings on Okçu (1) and Kancacı (2)
+        const targetUnit = state.wireFromIdx === 0 ? b : a;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(targetUnit.ax, targetUnit.ay + 6, 26 + pulse * 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(8,18,30,0.92)";
+        ctx.beginPath(); ctx.roundRect(targetUnit.ax - 44, targetUnit.ay + 24, 88, 18, 6); ctx.fill();
+        ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "900 9px Inter, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(state.wireFromIdx === 0 ? "2. BUNA DOKUN" : "1. BUNA DOKUN", targetUnit.ax, targetUnit.ay + 33.5);
+        ctx.restore();
+      }
     }
 
     // 4b. OATH WIRES DRAWN ON TOP OF HEROES (ZERO OCCLUSION FOR ✓/× BADGES!)
@@ -1918,22 +2000,23 @@
         const cy = f.y1 + (f.y2 - f.y1) * q;
         const ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1);
         if (p < 0.6) {
-          ctx.globalAlpha = 1 - p * 0.4;
-          ctx.strokeStyle = f.emp ? "#fde047" : "#fb923c";
-          ctx.lineWidth = f.emp ? 5 : 3.5;
-          ctx.beginPath(); ctx.moveTo(f.x1, f.y1); ctx.lineTo(cx, cy); ctx.stroke();
-          // Glowing ram chevron head
+          ctx.globalAlpha = 1 - p * 0.35;
+          // Wide heavy battering-ram kinetic wave + twin dust trails (not a thin arrow!)
           ctx.translate(cx, cy); ctx.rotate(ang);
-          ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 3.5; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(-12, -13); ctx.lineTo(6, 0); ctx.lineTo(-12, 13); ctx.stroke();
+          ctx.fillStyle = f.emp ? "rgba(253,224,71,0.32)" : "rgba(251,146,60,0.30)";
+          ctx.beginPath(); ctx.arc(0, 0, 22, -Math.PI * 0.45, Math.PI * 0.45); ctx.fill();
+          ctx.strokeStyle = f.emp ? "#fef08a" : "#fdba74"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(-4, 0, 22, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-28, -11); ctx.lineTo(-8, -11); ctx.moveTo(-34, 0); ctx.lineTo(-6, 0); ctx.moveTo(-28, 11); ctx.lineTo(-8, 11); ctx.stroke();
         } else {
           const iq = (p - 0.6) / 0.4;
           ctx.strokeStyle = f.emp ? "#fde047" : "#fb923c";
-          ctx.globalAlpha = 1 - iq; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.arc(f.x2, f.y2, 10 + iq * 34, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1 - iq; ctx.lineWidth = 4.2;
+          ctx.beginPath(); ctx.arc(f.x2, f.y2, 12 + iq * 38, 0, Math.PI * 2); ctx.stroke();
           if (f.domino) {
-            ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.6;
-            ctx.beginPath(); ctx.arc(f.x2, f.y2, 20 + iq * 46, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(f.x2, f.y2, 22 + iq * 50, 0, Math.PI * 2); ctx.stroke();
           }
         }
         ctx.restore();
@@ -2081,8 +2164,13 @@
   });
   btnFight.addEventListener("click", startBattle);
   btnSpeed.addEventListener("click", () => { SFX.click(); state.speedMult = state.speedMult === 1 ? 2 : 1; updateUI(); });
-  btnTut.addEventListener("click", () => { SFX.click(); if (state.tutorialStep > 0) startNewArena(); else startTutorial(1); });
-  btnTutClose.addEventListener("click", () => { SFX.click(); startNewArena(); });
+  btnTut.addEventListener("click", () => { SFX.click(); if (state.tutorialStep > 0) { try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {} startNewArena(); } else startTutorial(1); });
+  btnTutQuick.addEventListener("click", () => {
+    if (state.phase !== "prep" || state.tutorialStep === 0) return;
+    SFX.ensure();
+    if (state.playerOaths.length === 0) tryAddOath(0, 1);
+  });
+  btnTutClose.addEventListener("click", () => { SFX.click(); try { localStorage.setItem("oathwire_intro_done", "1"); } catch (_) {} startNewArena(); });
   btnGray.addEventListener("click", () => {
     SFX.click();
     appEl.classList.toggle("grayscale");
@@ -2146,7 +2234,10 @@
         extractWaterMask();
         resize();
         const sharedOpp = decodeArmyFromHash(window.location.hash);
-        startNewArena(sharedOpp);
+        let introDone = false;
+        try { introDone = localStorage.getItem("oathwire_intro_done") === "1"; } catch (_) {}
+        if (!sharedOpp && !introDone) startTutorial(1);
+        else startNewArena(sharedOpp);
         requestAnimationFrame(draw);
       }
     };
