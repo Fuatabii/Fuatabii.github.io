@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /oathwire-test/
 
-Sitemap: https://fuatabii.github.io/grappleboss/sitemap.xml
+Sitemap: https://fuatabii.github.io/sitemap.xml
