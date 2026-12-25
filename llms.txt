@@ -1,0 +1,15 @@
+# Amanos Games
+
+> Amanos Games is an independent mobile game studio in Istanbul, run by solo developer Fuat Furkan Kahraman. It makes four games: Crowdingo, Grapple Boss, Band Loop! and Nailball Goal.
+
+## Games
+
+- [Crowdingo](https://playcrowdingo.com/en/): a guessing game for friends, 2 to 8 players. One player answers, the others guess the answer. iPhone and web; Turkish and English. Details: https://playcrowdingo.com/llms.txt
+- [Grapple Boss](https://fuatabii.github.io/grappleboss/en/): a 3D crane simulator. You run a grapple machine with two sticks, load scrap into trucks, conveyors and silos, and work in ports across Türkiye and the USA. The core game plays offline. Free with ads and optional purchases. [Google Play](https://play.google.com/store/apps/details?id=com.grappleboss.app), [App Store](https://apps.apple.com/app/id6826692283)
+- [Band Loop!](https://fuatabii.github.io/bandloop/en/): a relaxing rubber band puzzle. You stretch a band over pegs and loop every button of one color. 240 levels, Zen mode without a timer, a daily puzzle, color-blind friendly shapes, offline play. Free with ads and optional purchases; 9 languages. [Google Play](https://play.google.com/store/apps/details?id=com.bandloop.app), [App Store](https://apps.apple.com/app/id6827257425)
+- [Nailball Goal](https://www.nailballgoal.com/en/): nail football ("çivi futbolu" in Turkish), played on one phone, online or against the AI. Android, iPhone and web. Details: https://www.nailballgoal.com/llms.txt
+
+## Guides and press
+
+- [How to play Grapple Boss](https://fuatabii.github.io/grappleboss/en/how-to-play/) (Turkish: https://fuatabii.github.io/grappleboss/nasil-oynanir/)
+- [Band Loop! press kit](https://fuatabii.github.io/bandloop/press.html)

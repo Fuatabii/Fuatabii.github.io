@@ -38,3 +38,4 @@ header .wrap{flex-wrap:wrap}nav{flex-wrap:wrap;align-items:center}
 .guide li{margin-bottom:12px}.guide strong{color:var(--ink)}.callout{border-left:3px solid var(--accent);padding:12px 20px;background:var(--surface)}
 .breadcrumb{font-size:13px;color:var(--muted);margin:0 0 30px}.guide .cta{margin-top:12px}
 @media(max-width:420px){nav{gap:16px}.hero h1{font-size:41px;letter-spacing:-1.4px}.cta{width:100%}.guide{padding-top:36px}}
+.cta+.ios{margin:14px 0 0 18px;color:inherit;font-weight:700}@media(max-width:420px){.cta+.ios{margin-left:0}}

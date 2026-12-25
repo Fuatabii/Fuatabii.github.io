@@ -51,6 +51,8 @@ footer a { color: var(--sub); }
 .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: center; max-width: 1040px; margin: 0 auto; padding: 24px 20px 8px; }
 .hero h1 { font-size: clamp(38px, 7vw, 64px); margin: 0 0 12px; }
 .hero .logo { width: min(380px, 100%); display: block; margin: 0 0 6px -6px; }
+.hero .logo-h1 { margin: 0; line-height: 0; }
+.shots img, .hero .logo, .hero .loopidy { height: auto; }
 .hero p.lead { font-size: 20px; color: var(--sub); margin: 0 0 22px; max-width: 30ch; }
 .hero .loopidy { width: 100%; max-width: 360px; justify-self: center; filter: drop-shadow(0 18px 22px rgba(60, 35, 15, .25)); transform: rotate(5deg); }
 .stores { display: flex; gap: 12px; flex-wrap: wrap; }
